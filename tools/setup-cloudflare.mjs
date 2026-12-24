@@ -1,6 +1,6 @@
 // Prepares the Cloudflare account before a deploy. Run by .github/workflows/deploy.yml.
 //   1. Finds the account that holds the site's domain, for the deploy step.
-//   2. Turns on email sending for that domain and adds its DNS records.
+//   2. Turns on email sending for that domain. Cloudflare adds its DNS records.
 //   3. Registers the contact form's inbox. Cloudflare then emails that inbox a
 //      link, which its owner has to click once.
 // It reads first and only adds what is missing, so running it again is safe.
@@ -9,8 +9,6 @@ import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const API = "https://api.cloudflare.com/client/v4";
-// Cloudflare may return TXT records in quotes, with long ones split as "part one" "part two".
-const withoutQuotes = (text) => String(text ?? "").replace(/"\s+"/g, "").replace(/^"|"$/g, "");
 
 function cloudflareClient(token) {
   return async function call(path, body) {
@@ -30,24 +28,13 @@ function cloudflareClient(token) {
 
 async function setUpEmailSending(call, zoneId, domain, log) {
   const sendingPath = `/zones/${zoneId}/email/sending/subdomains`;
-  let sender = ((await call(sendingPath)) || []).find((candidate) => candidate.name === domain);
+  const sender = ((await call(sendingPath)) || []).find((candidate) => candidate.name === domain);
   if (sender?.enabled) {
     log(`Email sending is already on for ${domain}.`);
-  } else {
-    sender = await call(sendingPath, { name: domain });
-    log(`Turned on email sending for ${domain}.`);
+    return;
   }
-
-  for (const record of (await call(`${sendingPath}/${sender.tag}/dns`)) || []) {
-    const existing = (await call(`/zones/${zoneId}/dns_records?type=${record.type}&name=${encodeURIComponent(record.name)}`)) || [];
-    // A domain can only have one DMARC record, so one that is already there is kept as it is.
-    const isDmarc = record.name.startsWith("_dmarc.");
-    const alreadyThere = existing.some((found) => isDmarc || withoutQuotes(found.content) === withoutQuotes(record.content));
-    if (alreadyThere) continue;
-    const { type, name, content, priority } = record;
-    await call(`/zones/${zoneId}/dns_records`, { type, name, content, ttl: 1, ...(priority === undefined ? {} : { priority }) });
-    log(`Added the ${type} record ${name}.`);
-  }
+  await call(sendingPath, { name: domain }); // Cloudflare adds the DNS records itself
+  log(`Turned on email sending for ${domain}.`);
 }
 
 async function registerInbox(call, accountId, inbox, log, warn) {

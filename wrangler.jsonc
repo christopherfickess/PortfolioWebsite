@@ -1,6 +1,5 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Must match the Worker's name in the Cloudflare dashboard.
   "name": "portfoliowebsite",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
@@ -28,7 +27,7 @@
 
   "observability": { "enabled": true }
 
-  // Two secrets are set in the dashboard and never in this file:
+  // Two secrets come from GitHub (see .github/workflows/deploy.yml), never from this file:
   //   CONTACT_TO           the inbox that receives contact form messages
   //   UPTIMEROBOT_API_KEY  the key for the uptime cards
 }

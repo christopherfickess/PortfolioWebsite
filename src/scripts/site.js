@@ -197,7 +197,7 @@
     resumeFrame.classList.add("is-image-preview");
   }
 
-  // Contact form: posts to Netlify Forms in the background instead of
+  // Contact form: posts to worker/contact.js in the background instead of
   // a mailto: link, so submitting never launches a separate mail app.
   var contactForm = document.getElementById("contact-form");
   var contactStatus = document.getElementById("contact-status");
@@ -219,7 +219,7 @@
         submitBtn.textContent = "Sending...";
       }
 
-      fetch("/", {
+      fetch(contactForm.action, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: encodeFormData(new FormData(contactForm)),

@@ -6,6 +6,7 @@ import website2 from "../../assets/img/Website2.PNG";
 import website3 from "../../assets/img/Website3.PNG";
 import travelAdvisor from "../../assets/img/TravelAdvisor.png";
 import photographyStudio from "../../assets/img/PhotographyStudio.png";
+import { projectLinks } from "../../data/project-links.js";
 ---
 <BaseLayout
   title="Projects | Christopher Fickess"
@@ -62,7 +63,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
 
     <h3 class="section-divider">Templates</h3>
     <div class="projects-grid">
-      <a class="project-card" href="/travel-advisor/" target="_blank" rel="noopener">
+      <a class="project-card" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">
         <div class="project-thumb">
           <Image src={travelAdvisor} alt="Gredin Travel Advisor template screenshot" width={640} format="webp" quality={70} loading="lazy" />
         </div>
@@ -71,7 +72,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
           <p>Modern rebuild of Travelly: guides to eight destinations, built from JS component classes and one data file.</p>
         </div>
       </a>
-      <a class="project-card" href="/Photography-Studio/" target="_blank" rel="noopener">
+      <a class="project-card" href={projectLinks.photographyStudio} target="_blank" rel="noopener">
         <div class="project-thumb">
           <Image src={photographyStudio} alt="Fox & Fern Photography template screenshot" width={640} format="webp" quality={70} loading="lazy" />
         </div>
@@ -84,7 +85,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
 
     <h3 class="section-divider">Earlier practice builds</h3>
     <div class="projects-grid">
-      <a class="project-card" href="/Website1/index.html" target="_blank" rel="noopener">
+      <a class="project-card" href={projectLinks.website1} target="_blank" rel="noopener">
         <div class="project-thumb">
           <Image src={website1} alt="Website1: Flourish Collective screenshot" width={640} format="webp" quality={70} loading="lazy" />
         </div>
@@ -93,7 +94,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
           <p>Early flexbox practice: course-style landing page, starry hero, green CTA.</p>
         </div>
       </a>
-      <a class="project-card" href="/Website2/index.html" target="_blank" rel="noopener">
+      <a class="project-card" href={projectLinks.website2} target="_blank" rel="noopener">
         <div class="project-thumb">
           <Image src={website2} alt="Website2: Fox Photography screenshot" width={640} format="webp" quality={70} loading="lazy" />
         </div>
@@ -102,7 +103,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
           <p>Nature/photo one-pager, fox mascot, plum accent, Formspree contact form.</p>
         </div>
       </a>
-      <a class="project-card" href="/Website3/index.html" target="_blank" rel="noopener">
+      <a class="project-card" href={projectLinks.website3} target="_blank" rel="noopener">
         <div class="project-thumb">
           <Image src={website3} alt="Website3: Travelly screenshot" width={640} format="webp" quality={70} loading="lazy" />
         </div>

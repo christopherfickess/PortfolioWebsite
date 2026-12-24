@@ -1,7 +1,7 @@
-// Calls our own Netlify Function (/api/uptime), never UptimeRobot
-// directly - the function holds the real API key server-side. Only
-// runs on the Observability page. In local static preview (no
-// serverless runtime) this route doesn't exist, so it fails closed
+// Calls our own endpoint (/api/uptime, see worker/uptime.js), never
+// UptimeRobot directly - the endpoint holds the real API key. Only
+// runs on the Observability page. Under `npm run dev` (no Worker)
+// this route doesn't exist, so it fails closed
 // into the same "not configured" message rather than throwing.
 
 const STATUS_WORD = {

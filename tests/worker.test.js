@@ -1,0 +1,89 @@
+// Tests for the server code in worker/, with email, UptimeRobot and the cache faked. Run: npm test
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+import worker from "../worker/index.js";
+
+const SITE = "https://portfolio.example";
+const goodForm = { "first-name": "Pat", "last-name": "Lee", email: "pat@example.com", message: "Hello there", "bot-field": "" };
+
+let sentEmails;
+let env;
+beforeEach(() => {
+  sentEmails = [];
+  env = {
+    CONTACT_FROM: "form@portfolio.example",
+    CONTACT_TO: "owner@portfolio.example",
+    CONTACT_EMAIL: { send: async (message) => sentEmails.push(message) },
+    CONTACT_RATE_LIMIT: { limit: async () => ({ success: true }) },
+    UPTIMEROBOT_API_KEY: "test-key",
+  };
+});
+
+const postForm = (fields, origin = SITE) =>
+  worker.fetch(new Request(`${SITE}/api/contact`, { method: "POST", headers: { origin }, body: new URLSearchParams(fields) }), env);
+
+test("contact: a good message is emailed, with replies going to the visitor", async () => {
+  assert.equal((await postForm(goodForm)).status, 200);
+  assert.equal(sentEmails.length, 1);
+  assert.equal(sentEmails[0].to, "owner@portfolio.example");
+  assert.deepEqual(sentEmails[0].replyTo, { email: "pat@example.com", name: "Pat Lee" });
+  assert.match(sentEmails[0].text, /Hello there/);
+});
+
+test("contact: bad input, other sites, bots and floods send nothing", async () => {
+  assert.equal((await postForm({ ...goodForm, email: "not-an-email" })).status, 400);
+  assert.equal((await postForm({ ...goodForm, "first-name": " " })).status, 400);
+  assert.equal((await postForm({ ...goodForm, message: "x".repeat(5001) })).status, 400);
+  assert.equal((await postForm(goodForm, "https://evil.example")).status, 403);
+  assert.equal((await postForm({ ...goodForm, "bot-field": "spam" })).status, 200);
+  assert.equal((await worker.fetch(new Request(`${SITE}/api/contact`), env)).status, 405);
+  env.CONTACT_RATE_LIMIT.limit = async () => ({ success: false });
+  assert.equal((await postForm(goodForm)).status, 429);
+  assert.equal(sentEmails.length, 0);
+});
+
+test("contact: line breaks in a name cannot add email headers", async () => {
+  await postForm({ ...goodForm, "first-name": "Pat\r\nBcc: someone@example.com" });
+  assert.doesNotMatch(sentEmails[0].subject, /[\r\n]/);
+});
+
+test("contact: a missing inbox or a failed send is reported as an error", async () => {
+  env.CONTACT_EMAIL.send = async () => { throw new Error("not verified"); };
+  assert.equal((await postForm(goodForm)).status, 502);
+  delete env.CONTACT_TO;
+  assert.equal((await postForm(goodForm)).status, 503);
+});
+
+test("uptime: fetched once, then cached, and the old answer covers a failed refresh", async (context) => {
+  let stored;
+  globalThis.caches = { default: { match: async () => stored?.clone(), put: async (key, response) => { stored = response; } } };
+  let upstreamCalls = 0;
+  let upstreamWorks = true;
+  context.mock.method(globalThis, "fetch", async (url) => {
+    upstreamCalls += 1;
+    if (!upstreamWorks) return new Response("", { status: 429 });
+    return Response.json(url.includes("/stats/uptime") ? { uptime: 99.9, incident_count: 1 } : { data: [{ id: 7, friendlyName: "Home", status: "UP", secretField: "private" }] });
+  });
+  const getUptime = () => worker.fetch(new Request(`${SITE}/api/uptime`), env, { waitUntil: (promise) => promise });
+
+  const first = await getUptime();
+  assert.equal(first.headers.get("x-uptime-cache"), "miss");
+  const { monitors } = await first.json();
+  assert.equal(monitors[0].status, "up");
+  assert.equal(monitors[0].uptimePercent30d, 99.9);
+  assert.equal("secretField" in monitors[0], false, "only the listed fields are sent to the browser");
+
+  assert.equal((await getUptime()).headers.get("x-uptime-cache"), "hit");
+  assert.equal(upstreamCalls, 2);
+
+  upstreamWorks = false;
+  context.mock.method(Date, "now", () => new Date().getTime() + 200000);
+  const stale = await getUptime();
+  assert.equal(stale.status, 200);
+  assert.equal(stale.headers.get("x-uptime-cache"), "stale");
+
+  stored = undefined;
+  assert.equal((await getUptime()).status, 502);
+  delete env.UPTIMEROBOT_API_KEY;
+  assert.equal((await getUptime()).status, 503);
+});

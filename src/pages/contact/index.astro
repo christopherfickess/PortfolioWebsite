@@ -16,8 +16,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     </header>
     <div class="contact-grid">
       <div class="contact-form">
-        <form id="contact-form" method="POST" name="contact" data-netlify="true" data-netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value="contact" />
+        <form id="contact-form" method="POST" action="/api/contact" name="contact">
           <p class="form-honeypot" aria-hidden="true">
             <label>Don't fill this out if you're human: <input name="bot-field" tabindex="-1" autocomplete="off" /></label>
           </p>

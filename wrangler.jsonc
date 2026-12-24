@@ -27,7 +27,7 @@
 
   "observability": { "enabled": true }
 
-  // Two secrets come from GitHub (see .github/workflows/deploy.yml), never from this file:
+  // Two secrets come from GitHub (see .github/workflows/deploy.yml) or the dashboard, never from this file:
   //   CONTACT_TO           the inbox that receives contact form messages
   //   UPTIMEROBOT_API_KEY  the key for the uptime cards
 }

@@ -34,7 +34,11 @@ npm test          # tests for the server code
 
 ## Set up Cloudflare (once)
 
-The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs `starlight-dogfood.me` to be in your Cloudflare account, and three things from you:
+Pick one of the two ways below. The pipeline is the easier one. Both need `starlight-dogfood.me` to be in your Cloudflare account.
+
+### With the pipeline (recommended)
+
+The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs three things from you:
 
 1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first five permissions, and add the last two yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
 
@@ -57,6 +61,26 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.
 
 The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If a secret is missing or an email step fails, the site still deploys and the run shows a warning that says what to fix.
+
+### Manually
+
+Everything is done in the Cloudflare dashboard, and Cloudflare deploys the site instead of GitHub.
+
+1. **Turn the pipeline off**, so the site isn't deployed twice: on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml), open the **...** menu and choose **Disable workflow**. This also stops its tests on pull requests.
+2. **Email sender:** Compute > Email Service > Email Sending > Onboard Domain, and choose `starlight-dogfood.me`. Cloudflare adds the DNS records.
+3. **Your inbox:** Compute > Email Service > Email Routing > Destination Addresses. Add the inbox for contact messages and click the link in the email you get.
+4. **Check DNS:** if `fickess` already has a record in the domain's DNS settings, delete it. The first deploy creates the right one.
+5. **Connect this repository:** Workers & Pages > Create application > GitHub, then choose this repository.
+   - Name: `portfoliowebsite` (it must match `name` in `wrangler.jsonc`)
+   - Production branch: `main`
+   - Build command: `npm test && npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Builds for other branches: off
+6. **Secrets:** in the new Worker's Settings > Variables and Secrets, add these with the type Secret:
+   - `CONTACT_TO`: the inbox from step 3
+   - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
+
+After that, every merge to `main` deploys the site. Until the secrets are set, the contact form shows an error and the uptime cards say "Not wired up yet". Everything else works.
 
 ## Update the resume
 

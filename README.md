@@ -60,7 +60,7 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
 
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.
 
-The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If a secret is missing or an email step fails, the site still deploys and the run shows a warning that says what to fix.
+The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If `CONTACT_TO` or `UPTIMEROBOT_API_KEY` is missing, or an email step fails, the site still deploys and the run shows a warning that says what to fix.
 
 ### Manually
 

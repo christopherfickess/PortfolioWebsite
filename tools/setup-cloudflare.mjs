@@ -60,7 +60,7 @@ async function registerInbox(call, accountId, inbox, log, warn) {
   else warn("One click left: open the email Cloudflare sent to your CONTACT_TO inbox and confirm the address. Contact messages can't arrive until you do.");
 }
 
-export async function setUpCloudflare({ call, domain, inbox, hasUptimeKey, log, warn }) {
+export async function setUpCloudflare({ call, domain, inbox, hasUptimeKey, hasAnalyticsToken, log, warn }) {
   const [zone] = (await call(`/zones?name=${domain}`)) || [];
   if (!zone) throw new Error(`The API token can't see ${domain}. Check that the token's zone and account settings include it.`);
 
@@ -79,11 +79,12 @@ export async function setUpCloudflare({ call, domain, inbox, hasUptimeKey, log, 
     warn("The CONTACT_TO secret is not set, so the contact form won't work yet.");
   }
   if (!hasUptimeKey) warn('The UPTIMEROBOT_API_KEY secret is not set, so the uptime cards will say "Not wired up yet".');
+  if (!hasAnalyticsToken) warn('The CLOUDFLARE_ANALYTICS_TOKEN secret is not set, so the Cloudflare numbers will say "Not wired up yet".');
   return zone.account.id;
 }
 
 async function main() {
-  const { CLOUDFLARE_API_TOKEN, CONTACT_TO, UPTIMEROBOT_API_KEY, GITHUB_ENV } = process.env;
+  const { CLOUDFLARE_API_TOKEN, CONTACT_TO, UPTIMEROBOT_API_KEY, CLOUDFLARE_ANALYTICS_TOKEN, GITHUB_ENV } = process.env;
   if (!CLOUDFLARE_API_TOKEN) throw new Error("The CLOUDFLARE_API_TOKEN secret is not set. README.md explains how to create it.");
   const { unstable_readConfig: readConfig } = await import("wrangler");
   const accountId = await setUpCloudflare({
@@ -91,6 +92,7 @@ async function main() {
     domain: readConfig({ config: "wrangler.jsonc" }).vars.CONTACT_FROM.split("@")[1],
     inbox: CONTACT_TO?.trim(),
     hasUptimeKey: Boolean(UPTIMEROBOT_API_KEY),
+    hasAnalyticsToken: Boolean(CLOUDFLARE_ANALYTICS_TOKEN),
     log: console.log,
     warn: (message) => console.log(`::warning::${message}`),
   });

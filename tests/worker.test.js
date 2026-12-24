@@ -1,4 +1,4 @@
-// Tests for the server code in worker/, with email, UptimeRobot and the cache faked. Run: npm test
+// Tests for the server code in worker/, with email, UptimeRobot, Cloudflare and the cache faked. Run: npm test
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import worker from "../worker/index.js";
@@ -67,23 +67,80 @@ test("uptime: fetched once, then cached, and the old answer covers a failed refr
   const getUptime = () => worker.fetch(new Request(`${SITE}/api/uptime`), env, { waitUntil: (promise) => promise });
 
   const first = await getUptime();
-  assert.equal(first.headers.get("x-uptime-cache"), "miss");
+  assert.equal(first.headers.get("x-data-cache"), "miss");
   const { monitors } = await first.json();
   assert.equal(monitors[0].status, "up");
   assert.equal(monitors[0].uptimePercent30d, 99.9);
   assert.equal("secretField" in monitors[0], false, "only the listed fields are sent to the browser");
 
-  assert.equal((await getUptime()).headers.get("x-uptime-cache"), "hit");
+  assert.equal((await getUptime()).headers.get("x-data-cache"), "hit");
   assert.equal(upstreamCalls, 2);
 
   upstreamWorks = false;
   context.mock.method(Date, "now", () => new Date().getTime() + 200000);
   const stale = await getUptime();
   assert.equal(stale.status, 200);
-  assert.equal(stale.headers.get("x-uptime-cache"), "stale");
+  assert.equal(stale.headers.get("x-data-cache"), "stale");
 
   stored = undefined;
   assert.equal((await getUptime()).status, 502);
   delete env.UPTIMEROBOT_API_KEY;
   assert.equal((await getUptime()).status, 503);
+});
+
+test("metrics: hours without requests are filled in, and only the shown numbers are sent", async (context) => {
+  let stored;
+  globalThis.caches = { default: { match: async () => stored?.clone(), put: async (key, response) => { stored = response; } } };
+  env.CLOUDFLARE_ANALYTICS_TOKEN = "analytics-token";
+  env.CLOUDFLARE_ACCOUNT_ID = "account1";
+  context.mock.method(Date, "now", () => Date.parse("2026-12-24T13:40:00Z"));
+  let account = {
+    hourly: [
+      { dimensions: { datetimeHour: "2026-12-23T14:00:00Z" }, sum: { requests: 30, errors: 0 } },
+      { dimensions: { datetimeHour: "2026-12-24T13:00:00Z" }, sum: { requests: 10, errors: 1 } },
+    ],
+    overall: [{ quantiles: { cpuTimeP50: 272, cpuTimeP99: 861 } }],
+  };
+  const calls = [];
+  context.mock.method(globalThis, "fetch", async (url, options) => {
+    calls.push(options);
+    return Response.json({ data: { viewer: { accounts: [account] } }, errors: null });
+  });
+  const getMetrics = () => worker.fetch(new Request(`${SITE}/api/metrics`), env, { waitUntil: (promise) => promise });
+
+  const first = await getMetrics();
+  const text = await first.text();
+  const metrics = JSON.parse(text);
+  assert.equal(metrics.hours.length, 24);
+  assert.deepEqual(metrics.hours[0], { start: "2026-12-23T14:00:00.000Z", requests: 30 });
+  assert.equal(metrics.hours[1].requests, 0);
+  assert.equal(metrics.hours[23].requests, 10);
+  assert.equal(metrics.requests, 40);
+  assert.equal(metrics.errorRate, 0.025);
+  assert.deepEqual(metrics.cpuMicroseconds, { p50: 272, p99: 861 });
+  assert.doesNotMatch(text, /account1|analytics-token/);
+  assert.equal(calls[0].headers.Authorization, "Bearer analytics-token");
+
+  assert.equal((await getMetrics()).headers.get("x-data-cache"), "hit");
+  assert.equal(calls.length, 1);
+
+  stored = undefined;
+  account = { hourly: [], overall: [] };
+  const quiet = await (await getMetrics()).json();
+  assert.equal(quiet.requests, 0);
+  assert.equal(quiet.errorRate, null);
+  assert.equal(quiet.cpuMicroseconds.p50, null);
+});
+
+test("metrics: a refused token or missing setup is an error, without Cloudflare's details", async (context) => {
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  context.mock.method(console, "error", () => {});
+  context.mock.method(globalThis, "fetch", async () => Response.json({ data: null, errors: [{ message: "not authorized for account1" }] }));
+  const getMetrics = () => worker.fetch(new Request(`${SITE}/api/metrics`), env, { waitUntil: (promise) => promise });
+  assert.equal((await getMetrics()).status, 503);
+  env.CLOUDFLARE_ANALYTICS_TOKEN = "analytics-token";
+  env.CLOUDFLARE_ACCOUNT_ID = "account1";
+  const refused = await getMetrics();
+  assert.equal(refused.status, 502);
+  assert.doesNotMatch(await refused.text(), /account1/);
 });

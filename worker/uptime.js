@@ -5,14 +5,10 @@
 // UptimeRobot v3 API: GET /monitors lists every monitor, and
 // GET /monitors/{id}/stats/uptime gives one monitor's 30-day numbers, so a
 // refresh costs 1 + (number of monitors) calls. The free plan allows 10 calls
-// a minute, which is why answers are cached. If a refresh fails, the last good
-// answer is sent instead.
-//
-// The cache is Cloudflare's Cache API: each Cloudflare location keeps its own
-// copy, and it only works on a custom domain (not on workers.dev).
+// a minute, which is why answers are cached (see cached-json.js).
+import { cachedJson, jsonResponse } from "./cached-json.js";
 
 const FRESH_FOR_MS = 150000; // under the 5-minute monitor check interval
-const KEEP_FOR_SECONDS = 86400; // how long an old answer can stand in for a failed refresh
 
 function normalizeStatus(raw) {
   if (typeof raw === "string") {
@@ -87,35 +83,15 @@ async function buildSnapshot(apiKey) {
   }));
 }
 
-function jsonResponse(body, status, cacheState) {
-  const headers = { "content-type": "application/json", "x-content-type-options": "nosniff", "cache-control": "no-store" };
-  if (cacheState) headers["x-uptime-cache"] = cacheState;
-  return new Response(JSON.stringify(body), { status, headers });
-}
-
 export async function handleUptime(request, env, context) {
   if (request.method !== "GET") return jsonResponse({ error: "Use GET." }, 405);
   const apiKey = env.UPTIMEROBOT_API_KEY;
   if (!apiKey) return jsonResponse({ error: "Uptime monitoring isn't configured yet." }, 503);
-
-  const cache = caches.default;
-  const cacheKey = new URL("/api/uptime", request.url).href;
-  const cachedResponse = await cache.match(cacheKey);
-  const cached = cachedResponse ? await cachedResponse.json() : null;
-  if (cached && Date.now() - cached.fetchedAt < FRESH_FOR_MS) {
-    return jsonResponse({ monitors: cached.monitors }, 200, "hit");
-  }
-
-  try {
-    const monitors = await buildSnapshot(apiKey);
-    const snapshot = new Response(JSON.stringify({ fetchedAt: Date.now(), monitors }), {
-      headers: { "content-type": "application/json", "cache-control": `max-age=${KEEP_FOR_SECONDS}` },
-    });
-    context.waitUntil(cache.put(cacheKey, snapshot));
-    return jsonResponse({ monitors }, 200, "miss");
-  } catch (error) {
-    console.error("Uptime refresh failed:", error.message);
-    if (cached) return jsonResponse({ monitors: cached.monitors }, 200, "stale");
-    return jsonResponse({ error: "Couldn't reach UptimeRobot right now." }, 502);
-  }
+  return cachedJson({
+    request,
+    context,
+    freshForMs: FRESH_FOR_MS,
+    source: "UptimeRobot",
+    load: async () => ({ monitors: await buildSnapshot(apiKey) }),
+  });
 }

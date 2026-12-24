@@ -2555,3 +2555,103 @@ footer .footer-nav a:hover {
 .obs-uptime-data-warn {
   color: #e5a53e !important;
 }
+
+/* ---------- Cloudflare metrics ----------
+   max() keeps small text readable where the root font shrinks on phones. */
+
+.obs-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  font-family: "Montserrat", sans-serif;
+}
+
+.obs-metric-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.2rem 1.3rem;
+  min-width: 0;
+}
+
+.obs-metric-requests {
+  grid-column: 1 / -1;
+}
+
+.obs-metric-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.obs-metric-label,
+.obs-metric-note,
+.obs-metric-readout,
+.obs-metric-axis,
+.obs-metric-updated {
+  font-size: max(0.95rem, 11px);
+  line-height: 1.4;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.obs-metric-value {
+  font-size: max(2rem, 20px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  margin: 0.2rem 0;
+}
+
+.obs-metric-readout {
+  text-align: right;
+}
+
+.obs-metric-chart {
+  display: flex;
+  height: 110px;
+  margin-top: 0.8rem;
+  border-bottom: 1px solid var(--text-muted);
+}
+
+/* The whole column reacts, not just its bar. */
+.obs-metric-column {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 1px;
+}
+
+.obs-metric-column.is-selected {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.obs-metric-bar {
+  width: 100%;
+  max-width: 24px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+
+.obs-metric-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+}
+
+.obs-metric-updated {
+  margin-top: 0.8rem;
+}
+
+@media screen and (max-width: 640px) {
+  .obs-metric-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .obs-metric-card:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}

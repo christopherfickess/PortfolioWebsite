@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "portfoliowebsite",
+  "name": "portfoliowebsite", // also in worker/metrics.js
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
 
@@ -27,7 +27,9 @@
 
   "observability": { "enabled": true }
 
-  // Two secrets come from GitHub (see .github/workflows/deploy.yml) or the dashboard, never from this file:
+  // These secrets come from GitHub (see .github/workflows/deploy.yml) or the dashboard, never from this file:
   //   CONTACT_TO           the inbox that receives contact form messages
   //   UPTIMEROBOT_API_KEY  the key for the uptime cards
+  //   CLOUDFLARE_ANALYTICS_TOKEN  a read-only token for the Cloudflare numbers
+  //   CLOUDFLARE_ACCOUNT_ID       the account those numbers are in (the pipeline fills it in)
 }

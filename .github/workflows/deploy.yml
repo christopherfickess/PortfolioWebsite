@@ -8,6 +8,7 @@ name: Deploy
 #   CLOUDFLARE_API_TOKEN  lets this pipeline work in your Cloudflare account
 #   CONTACT_TO            the inbox that receives contact form messages
 #   UPTIMEROBOT_API_KEY   the key for the uptime cards
+#   CLOUDFLARE_ANALYTICS_TOKEN  a second token, read-only, for the Cloudflare numbers
 on:
   pull_request:
   push:
@@ -52,17 +53,20 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           UPTIMEROBOT_API_KEY: ${{ secrets.UPTIMEROBOT_API_KEY }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
         run: node tools/setup-cloudflare.mjs
 
       # Also creates the site's DNS record and HTTPS certificate, and copies
-      # the two site secrets from GitHub to Cloudflare.
+      # the site's secrets from GitHub to Cloudflare. The setup step above provides
+      # CLOUDFLARE_ACCOUNT_ID, which the site needs to look up its own numbers.
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           UPTIMEROBOT_API_KEY: ${{ secrets.UPTIMEROBOT_API_KEY }}
+          CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
         run: |
-          jq -n 'env | {CONTACT_TO, UPTIMEROBOT_API_KEY} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/secrets.json"
+          jq -n 'env | {CONTACT_TO, UPTIMEROBOT_API_KEY, CLOUDFLARE_ANALYTICS_TOKEN, CLOUDFLARE_ACCOUNT_ID} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
 
       - name: Check that the site answers

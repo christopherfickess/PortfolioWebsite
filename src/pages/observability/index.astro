@@ -23,6 +23,14 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     </div>
 
     <div class="obs-section">
+      <h3 class="obs-section-title">Cloudflare Worker</h3>
+      <p class="obs-section-sub">The code behind this site's contact form and live data, measured by Cloudflare. Plain pages are served without it and bots count too, so these are requests, not visitors.</p>
+      <div id="cloudflare-metrics">
+        <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
+      </div>
+    </div>
+
+    <div class="obs-section">
       <h3 class="obs-section-title">GitHub Contributions</h3>
       <p class="obs-section-sub">The last year of commit activity, fetched live from GitHub's public contribution calendar.</p>
       <div id="github-contributions" class="obs-contrib-wrap">
@@ -48,6 +56,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
   </section>
   <script>
     import "../../scripts/uptime.js";
+    import "../../scripts/metrics.js";
     import "../../scripts/github-contributions.js";
     import "../../scripts/observability.js";
   </script>

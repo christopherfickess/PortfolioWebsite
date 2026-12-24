@@ -2,7 +2,7 @@
 
 Chris Fickess's portfolio, served by Cloudflare at https://fickess.starlight-dogfood.me.
 
-The pages are built with [Astro](https://astro.build) into plain HTML. A small Cloudflare Worker handles the two things that need a server: the contact form and the uptime cards.
+The pages are built with [Astro](https://astro.build) into plain HTML. A small Cloudflare Worker handles the things that need a server: the contact form, and the uptime cards and Cloudflare numbers on the Observability page.
 
 ## Where things are
 
@@ -14,7 +14,7 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 | `src/scripts/` | Code that runs in the visitor's browser |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers |
 | `wrangler.jsonc` | Cloudflare settings: address, email sender, rate limit |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
 | `tools/setup-cloudflare.mjs` | The setup step of that pipeline |
@@ -26,7 +26,7 @@ Needs Node 22.23.4 or newer. Cloudflare uses the version in `.node-version`.
 ```bash
 npm install
 npm run dev       # pages only, reloads as you edit
-npm run preview   # the full site with the contact form and uptime cards
+npm run preview   # the full site with the contact form and live data
 npm test          # tests for the server code
 ```
 
@@ -38,7 +38,7 @@ Pick one of the two ways below. The pipeline is the easier one. Both need `starl
 
 ### With the pipeline (recommended)
 
-The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs three things from you:
+The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs four things from you:
 
 1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first five permissions, and add the last two yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
 
@@ -52,15 +52,17 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
    | Account | **Email Sending** | Edit | Turn on the contact form's sender |
    | Account | **Email Routing Addresses** | Edit | Register your inbox |
 
-2. **Add three secrets** in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions):
+2. **Create a second token for the Cloudflare numbers.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20analytics), which fills in its only permission, Account Analytics: Read. It can't change anything, so the site never holds the token from step 1.
+3. **Add four secrets** in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions):
    - `CLOUDFLARE_API_TOKEN`: the token from step 1
    - `CONTACT_TO`: the inbox for contact form messages
    - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
-3. **Run it, then confirm your inbox.** Merging to `main` starts the pipeline, or use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml). Cloudflare emails you a link: click it once.
+   - `CLOUDFLARE_ANALYTICS_TOKEN`: the token from step 2
+4. **Run it, then confirm your inbox.** Merging to `main` starts the pipeline, or use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml). Cloudflare emails you a link: click it once.
 
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.
 
-The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If `CONTACT_TO` or `UPTIMEROBOT_API_KEY` is missing, or an email step fails, the site still deploys and the run shows a warning that says what to fix.
+The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If `CONTACT_TO`, `UPTIMEROBOT_API_KEY` or `CLOUDFLARE_ANALYTICS_TOKEN` is missing, or an email step fails, the site still deploys and the run shows a warning that says what to fix.
 
 ### Manually
 
@@ -79,8 +81,10 @@ Everything is done in the Cloudflare dashboard, and Cloudflare deploys the site 
 6. **Secrets:** in the new Worker's Settings > Variables and Secrets, add these with the type Secret:
    - `CONTACT_TO`: the inbox from step 3
    - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
+   - `CLOUDFLARE_ANALYTICS_TOKEN`: a token made with [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20analytics)
+   - `CLOUDFLARE_ACCOUNT_ID`: the long code after `dash.cloudflare.com/` in your browser's address bar
 
-After that, every merge to `main` deploys the site. Until the secrets are set, the contact form shows an error and the uptime cards say "Not wired up yet". Everything else works.
+After that, every merge to `main` deploys the site. Until the secrets are set, the contact form shows an error, and the uptime cards and Cloudflare numbers say "Not wired up yet". Everything else works.
 
 ## Update the resume
 

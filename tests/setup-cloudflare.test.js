@@ -44,7 +44,7 @@ async function call(path, body) {
   throw new Error(`Unexpected call: ${path}`);
 }
 const run = (options) =>
-  setUpCloudflare({ call, domain: DOMAIN, inbox: "owner@inbox.example", hasUptimeKey: true, log: (text) => messages.push(text), warn: (text) => warnings.push(text), ...options });
+  setUpCloudflare({ call, domain: DOMAIN, inbox: "owner@inbox.example", hasUptimeKey: true, hasAnalyticsToken: true, log: (text) => messages.push(text), warn: (text) => warnings.push(text), ...options });
 
 test("setup: a new account gets everything, and a second run changes nothing", async () => {
   assert.equal(await run(), "account1");
@@ -74,8 +74,8 @@ test("setup: missing secrets and email problems warn but don't stop the deploy",
   assert.equal(warnings.length, 2);
 
   warnings = [];
-  assert.equal(await run({ inbox: undefined, hasUptimeKey: false }), "account1");
-  assert.match(warnings.join(), /CONTACT_TO.*UPTIMEROBOT_API_KEY/);
+  assert.equal(await run({ inbox: undefined, hasUptimeKey: false, hasAnalyticsToken: false }), "account1");
+  assert.match(warnings.join(), /CONTACT_TO.*UPTIMEROBOT_API_KEY.*CLOUDFLARE_ANALYTICS_TOKEN/);
 });
 
 test("setup: a token that can't see the domain stops the run", async () => {

@@ -1,5 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// One image per PDF page, in order. The number and size of the pages come
+// from the files, because the deploy pipeline renders them from the latest resume.
+const pages = Object.entries(
+  import.meta.glob("../../assets/resume/page-*.webp", { eager: true, import: "default" }),
+)
+  .sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true }))
+  .map(([, image]) => image);
 ---
 <BaseLayout
   title="Resume | Christopher Fickess"
@@ -58,11 +66,11 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
         <object data="/resume/Christopher_Fickess_Resume.pdf#view=FitH" type="application/pdf" class="resume-pdf" aria-label="Christopher Fickess resume (PDF)">
           <!-- Shown by browsers that can't render a PDF inline - most
                phones (Android Chrome, iOS Safari). Page images rendered
-               from the same PDF by tools/render-resume-pages.sh; re-run
-               it whenever the PDF changes. -->
+               from the same PDF by tools/render-resume-pages.sh. -->
           <div class="resume-pages">
-            <img src="/resume/pages/page-1.webp" width="1400" height="1980" alt="Resume, page 1 of 2" loading="lazy" decoding="async" />
-            <img src="/resume/pages/page-2.webp" width="1400" height="1980" alt="Resume, page 2 of 2" loading="lazy" decoding="async" />
+            {pages.map((page, i) => (
+              <img src={page.src} width={page.width} height={page.height} alt={`Resume, page ${i + 1} of ${pages.length}`} loading="lazy" decoding="async" />
+            ))}
             <p class="resume-pdf-fallback">
               <a href="/resume/Christopher_Fickess_Resume.pdf" target="_blank" rel="noopener">Open the PDF</a> &middot;
               <a href="/resume/Christopher_Fickess_Resume.pdf" download>Download</a>

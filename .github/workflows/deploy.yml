@@ -9,6 +9,7 @@ name: Deploy
 #   CONTACT_TO            the inbox that receives contact form messages
 #   UPTIMEROBOT_API_KEY   the key for the uptime cards
 #   CLOUDFLARE_ANALYTICS_TOKEN  a second token, read-only, for the Cloudflare numbers
+#   RESUME_TOKEN          reads the resume PDF from the private resume repository
 on:
   pull_request:
   push:
@@ -46,6 +47,17 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci
+
+      # Without RESUME_TOKEN, the site uses the PDF committed in this repository.
+      - name: Install the resume tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils python3-pil
+      - name: Get the latest resume
+        env:
+          RESUME_TOKEN: ${{ secrets.RESUME_TOKEN }}
+        run: tools/fetch-resume.sh
+
       - run: npm run build
 
       - name: Set up Cloudflare

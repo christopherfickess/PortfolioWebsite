@@ -69,7 +69,13 @@ jobs:
           jq -n 'env | {CONTACT_TO, UPTIMEROBOT_API_KEY, CLOUDFLARE_ANALYTICS_TOKEN, CLOUDFLARE_ACCOUNT_ID} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
 
+      # A 403 counts as an answer: the site is up, but Cloudflare can refuse
+      # automated visits from GitHub's servers.
       - name: Check that the site answers
         run: |
-          curl --silent --show-error --fail --output /dev/null --retry 12 --retry-delay 10 --retry-all-errors https://fickess.starlight-dogfood.me/ \
-            || echo "::warning::The deploy worked, but the site isn't answering yet. A new address can take a few minutes. Try it in your browser."
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' --retry 12 --retry-delay 10 --retry-all-errors https://fickess.starlight-dogfood.me/ || true)
+          echo "The site answered with status $status."
+          case "$status" in
+            200|403) ;;
+            *) echo "::warning::The deploy worked, but the site isn't answering normally yet. A new address can take a few minutes. Try it in your browser." ;;
+          esac

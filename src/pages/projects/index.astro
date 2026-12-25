@@ -19,7 +19,7 @@ import { projectLinks } from "../../data/project-links.js";
     <header class="projects-head">
       <p class="kicker">Projects</p>
       <h2>What I build</h2>
-      <p class="projects-intro">A mix of real infrastructure work and the front-end practice that got me comfortable with the web side of this site. The homelab below is actively maintained; after it come a modern site template and the three early learning exercises it grew out of.</p>
+      <p class="projects-intro">A mix of real infrastructure work and the front-end practice that got me comfortable with the web side of this site. The homelab below is actively maintained; after it come a live travel site, a photography template, and the three early learning exercises they grew out of.</p>
     </header>
 
     <div class="featured-project">
@@ -61,15 +61,15 @@ import { projectLinks } from "../../data/project-links.js";
       </div>
     </div>
 
-    <h3 class="section-divider">Templates</h3>
+    <h3 class="section-divider">Sites and templates</h3>
     <div class="projects-grid">
       <a class="project-card" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">
         <div class="project-thumb">
-          <Image src={travelAdvisor} alt="Gredin Travel Advisor template screenshot" width={640} format="webp" quality={70} loading="lazy" />
+          <Image src={travelAdvisor} alt="Gredin Travel Advisor home page" width={640} format="webp" quality={70} loading="lazy" />
         </div>
         <div class="project-copy">
           <h3>Gredin Travel Advisor</h3>
-          <p>Modern rebuild of Travelly: guides to eight destinations, built from JS component classes and one data file.</p>
+          <p>Live demo site for a travel advisor: guides to eleven cities, field notes, and a contact form. Plain HTML, CSS and JavaScript on Cloudflare, deployed by GitHub Actions.</p>
         </div>
       </a>
       <a class="project-card" href={projectLinks.photographyStudio} target="_blank" rel="noopener">

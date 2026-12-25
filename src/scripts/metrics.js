@@ -1,5 +1,5 @@
-// Shows this site's own Cloudflare numbers, from /api/metrics (see
-// worker/metrics.js, which holds the token). Only runs on the Observability
+// Shows each site's Cloudflare numbers. Every element with a data-metrics-url
+// is filled from that address (see worker/metrics.js, which holds the token). Only runs on the Observability
 // page. Under `npm run dev` there is no Worker, so it shows the same
 // "not wired up" message as a missing token.
 
@@ -33,7 +33,7 @@ function tile(label, value, note) {
 
 // One bar per hour. The line above the chart names the busiest hour, or the
 // hour being pointed at, tapped, or reached with the arrow keys.
-function requestsCard(metrics) {
+function requestsCard(metrics, site) {
   const hours = metrics.hours.map((hour) => ({ start: new Date(hour.start), requests: hour.requests }));
   const busiest = hours.reduce((best, hour) => (hour.requests > best.requests ? hour : best));
 
@@ -48,7 +48,7 @@ function requestsCard(metrics) {
   const chart = element("div", "obs-metric-chart");
   chart.tabIndex = 0;
   chart.setAttribute("role", "group");
-  chart.setAttribute("aria-label", "Requests per hour. Use the left and right arrow keys to read each hour.");
+  chart.setAttribute("aria-label", site + ": requests per hour. Use the left and right arrow keys to read each hour.");
   const columns = hours.map((hour) => {
     const column = element("div", "obs-metric-column");
     if (hour.requests) {
@@ -96,7 +96,7 @@ function requestsCard(metrics) {
 function render(container, metrics) {
   const grid = element("div", "obs-metric-grid");
   grid.append(
-    requestsCard(metrics),
+    requestsCard(metrics, container.dataset.metricsSite),
     tile("Error rate", percentText(metrics.errorRate), "Requests where the code failed"),
     tile("CPU time, typical", cpuText(metrics.cpuMicroseconds.p50), "Half of requests need less"),
     tile("CPU time, slowest 1%", cpuText(metrics.cpuMicroseconds.p99), "99% of requests need less")
@@ -108,7 +108,7 @@ function render(container, metrics) {
 async function loadMetrics(container) {
   const showMessage = (text) => container.replaceChildren(element("p", "obs-empty", text));
   try {
-    const response = await fetch("/api/metrics");
+    const response = await fetch(container.dataset.metricsUrl);
     const isJson = (response.headers.get("content-type") || "").includes("application/json");
     if (!isJson || response.status === 503) {
       showMessage("Not wired up yet - this section is ready to go the moment its analytics token is in place.");
@@ -121,5 +121,4 @@ async function loadMetrics(container) {
   }
 }
 
-const metricsContainer = document.getElementById("cloudflare-metrics");
-if (metricsContainer) loadMetrics(metricsContainer);
+document.querySelectorAll("[data-metrics-url]").forEach(loadMetrics);

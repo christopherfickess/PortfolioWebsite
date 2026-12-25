@@ -144,3 +144,24 @@ test("metrics: a refused token or missing setup is an error, without Cloudflare'
   assert.equal(refused.status, 502);
   assert.doesNotMatch(await refused.text(), /account1/);
 });
+
+test("metrics: the travel site's Worker has its own address and cache, and other names are refused", async (context) => {
+  const stored = new Map();
+  globalThis.caches = { default: { match: async (key) => stored.get(key)?.clone(), put: async (key, response) => { stored.set(key, response); } } };
+  env.CLOUDFLARE_ANALYTICS_TOKEN = "analytics-token";
+  env.CLOUDFLARE_ACCOUNT_ID = "account1";
+  const askedFor = [];
+  context.mock.method(globalThis, "fetch", async (url, options) => {
+    askedFor.push(JSON.parse(options.body).variables.worker);
+    return Response.json({ data: { viewer: { accounts: [{ hourly: [], overall: [] }] } }, errors: null });
+  });
+  const get = (path) => worker.fetch(new Request(SITE + path), env, { waitUntil: (promise) => promise });
+
+  assert.equal((await get("/api/metrics")).status, 200);
+  assert.equal((await get("/api/metrics/travel-advisor")).status, 200);
+  assert.deepEqual(askedFor, ["portfoliowebsite", "travel-advisor"]);
+  assert.equal(stored.size, 2);
+
+  assert.equal((await get("/api/metrics/someone-else")).status, 404);
+  assert.equal(askedFor.length, 2);
+});

@@ -2559,6 +2559,21 @@ footer .footer-nav a:hover {
 /* ---------- Cloudflare metrics ----------
    max() keeps small text readable where the root font shrinks on phones. */
 
+.obs-metric-site + .obs-metric-site {
+  margin-top: 2rem;
+}
+
+.obs-metric-site-name {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+}
+
+.obs-metric-site-name a {
+  font-size: inherit;
+}
+
 .obs-metric-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

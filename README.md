@@ -88,7 +88,7 @@ After that, every merge to `main` deploys the site. Until the secrets are set, t
 
 ## Update the resume
 
-Every deploy takes `Christopher_Fickess_Resume.pdf` from the latest [release of the resume repository](https://github.com/christopherfickess/resume/releases) and makes the page images that phones show. A new release doesn't start a deploy by itself: use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml), or wait for the next merge to `main`.
+Every deploy takes `Christopher_Fickess_Resume.pdf` from the latest [release of the resume repository](https://github.com/christopherfickess/resume/releases) and makes the page images that phones show. The resume repository's pipeline starts a deploy after each release it makes. After a release made by hand, use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml).
 
 That repository is private, so the pipeline needs a token to read it. To set it up once:
 

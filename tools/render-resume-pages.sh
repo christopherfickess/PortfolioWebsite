@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Re-render the resume PDF's pages as images for the Resume page's
-# phone preview. Run this whenever public/resume/Christopher_Fickess_Resume.pdf
-# changes, then commit the output. Needs poppler (pdftoppm) and cwebp or
-# Python Pillow. Not part of the build - the images are committed.
+# phone preview. tools/fetch-resume.sh runs this in the deploy pipeline. Run it
+# yourself if you change the committed PDF, then commit the output.
+# Needs poppler (pdftoppm) and Python Pillow.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PDF=public/resume/Christopher_Fickess_Resume.pdf
-OUT=public/resume/pages
+OUT=src/assets/resume
 TMP=$(mktemp -d)
 mkdir -p "$OUT"
 rm -f "$OUT"/page-*.webp

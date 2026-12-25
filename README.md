@@ -88,4 +88,13 @@ After that, every merge to `main` deploys the site. Until the secrets are set, t
 
 ## Update the resume
 
-Replace `public/resume/Christopher_Fickess_Resume.pdf`, then run `tools/render-resume-pages.sh` to refresh the page images that phones show.
+Every deploy takes `Christopher_Fickess_Resume.pdf` from the latest [release of the resume repository](https://github.com/christopherfickess/resume/releases) and makes the page images that phones show. A new release doesn't start a deploy by itself: use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml), or wait for the next merge to `main`.
+
+That repository is private, so the pipeline needs a token to read it. To set it up once:
+
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new). Under Repository access, choose **Only select repositories** and pick only `resume`. Under Permissions, add **Contents: Read-only**. It can read everything in that repository, but can't change it.
+2. Save it as `RESUME_TOKEN` in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions).
+
+If the token expires, the deploy stops with an error and the live site stays as it is. Make a new token and update the secret.
+
+Until the token is set and a first release exists, and always with the manual setup, the site uses the PDF committed in `public/resume/`. To update that copy, replace the file, run `tools/render-resume-pages.sh`, and commit both the PDF and the images.

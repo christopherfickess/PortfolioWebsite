@@ -1,15 +1,21 @@
-// GET /api/metrics: the last 24 hours of this Worker's own numbers, for the
-// Observability page. The browser calls this instead of Cloudflare, so the
+// GET /api/metrics: the last 24 hours of this site's Worker, for the
+// Observability page. GET /api/metrics/travel-advisor: the same for the travel
+// site, whose Worker is in the same Cloudflare account. The browser calls this instead of Cloudflare, so the
 // token (the CLOUDFLARE_ANALYTICS_TOKEN secret, which can only read analytics)
 // stays on the server, and only the numbers the page shows are sent back.
 //
-// Cloudflare counts a request here only when it runs this Worker. Pages, images
+// Cloudflare counts a request here only when it runs the Worker. Pages, images
 // and other plain files are served without it, so this is not a visitor count.
 //
 // Docs: https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics/
 import { cachedJson, jsonResponse } from "./cached-json.js";
 
-const WORKER_NAME = "portfoliowebsite"; // must match "name" in wrangler.jsonc
+// Path to Worker name. Only the Workers listed here can be looked up. Each path
+// is cached on its own, so one site's failed lookup doesn't affect the other.
+const WORKERS = new Map([
+  ["/api/metrics", "portfoliowebsite"], // must match "name" in wrangler.jsonc
+  ["/api/metrics/travel-advisor", "travel-advisor"], // "name" in Travel-Advisor-Web-Design's wrangler.jsonc
+]);
 const FRESH_FOR_MS = 300000;
 const HOUR_MS = 3600000;
 const HOURS_SHOWN = 24;
@@ -36,7 +42,7 @@ const QUERY = `query WorkerMetrics($account: string!, $worker: string!, $from: T
   }
 }`;
 
-async function loadMetrics(token, accountId) {
+async function loadMetrics(token, accountId, worker) {
   const now = Date.now();
   // Whole hours, ending with the current one, so every bar but the last is complete.
   const firstHour = Math.floor(now / HOUR_MS) * HOUR_MS - (HOURS_SHOWN - 1) * HOUR_MS;
@@ -48,7 +54,7 @@ async function loadMetrics(token, accountId) {
       query: QUERY,
       variables: {
         account: accountId,
-        worker: WORKER_NAME,
+        worker,
         from: new Date(firstHour).toISOString(),
         to: new Date(now).toISOString(),
       },
@@ -80,6 +86,8 @@ async function loadMetrics(token, accountId) {
 }
 
 export async function handleMetrics(request, env, context) {
+  const worker = WORKERS.get(new URL(request.url).pathname);
+  if (!worker) return jsonResponse({ error: "Not found" }, 404);
   if (request.method !== "GET") return jsonResponse({ error: "Use GET." }, 405);
   const { CLOUDFLARE_ANALYTICS_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: accountId } = env;
   if (!token || !accountId) return jsonResponse({ error: "Metrics aren't configured yet." }, 503);
@@ -88,6 +96,6 @@ export async function handleMetrics(request, env, context) {
     context,
     freshForMs: FRESH_FOR_MS,
     source: "Cloudflare",
-    load: () => loadMetrics(token, accountId),
+    load: () => loadMetrics(token, accountId, worker),
   });
 }

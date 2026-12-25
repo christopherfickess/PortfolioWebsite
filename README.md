@@ -14,7 +14,7 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 | `src/scripts/` | Code that runs in the visitor's browser |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site and the travel site |
 | `wrangler.jsonc` | Cloudflare settings: address, email sender, rate limit |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
 | `tools/setup-cloudflare.mjs` | The setup step of that pipeline |
@@ -85,6 +85,11 @@ Everything is done in the Cloudflare dashboard, and Cloudflare deploys the site 
    - `CLOUDFLARE_ACCOUNT_ID`: the long code after `dash.cloudflare.com/` in your browser's address bar
 
 After that, every merge to `main` deploys the site. Until the secrets are set, the contact form shows an error, and the uptime cards and Cloudflare numbers say "Not wired up yet". Everything else works.
+
+## Watch another site
+
+- **Uptime:** the Observability page shows every monitor in the UptimeRobot account. Add one there and its card appears within a few minutes, without a deploy.
+- **Cloudflare numbers:** add the Worker's name to `WORKERS` in `worker/metrics.js` and a block to `src/pages/observability/index.astro`. It must be in the same Cloudflare account, and needs no new token.
 
 ## Update the resume
 

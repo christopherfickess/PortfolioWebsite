@@ -9,7 +9,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === "/api/contact") return handleContact(request, env);
     if (pathname === "/api/uptime") return handleUptime(request, env, context);
-    if (pathname === "/api/metrics") return handleMetrics(request, env, context);
+    if (pathname === "/api/metrics" || pathname.startsWith("/api/metrics/")) return handleMetrics(request, env, context);
     return new Response("Not found", { status: 404 });
   },
 };

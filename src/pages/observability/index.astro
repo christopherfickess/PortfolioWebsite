@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { projectLinks } from "../../data/project-links.js";
 ---
 <BaseLayout
   title="Observability | Christopher Fickess"
@@ -23,10 +24,21 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     </div>
 
     <div class="obs-section">
-      <h3 class="obs-section-title">Cloudflare Worker</h3>
-      <p class="obs-section-sub">The code behind this site's contact form and live data, measured by Cloudflare. Plain pages are served without it and bots count too, so these are requests, not visitors.</p>
-      <div id="cloudflare-metrics">
-        <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
+      <h3 class="obs-section-title">Cloudflare Workers</h3>
+      <p class="obs-section-sub">The server code behind two of my sites, measured by Cloudflare. Plain pages are served without it and bots count too, so these are requests, not visitors.</p>
+      <div class="obs-metric-site">
+        <h4 class="obs-metric-site-name">This portfolio</h4>
+        <p class="obs-section-sub">Runs the contact form and the live data on this page.</p>
+        <div data-metrics-url="/api/metrics" data-metrics-site="This portfolio">
+          <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
+        </div>
+      </div>
+      <div class="obs-metric-site">
+        <h4 class="obs-metric-site-name"><a href={projectLinks.travelAdvisor} target="_blank" rel="noopener">Gredin Travel Advisor</a></h4>
+        <p class="obs-section-sub">Runs only the contact form, so quiet hours are normal.</p>
+        <div data-metrics-url="/api/metrics/travel-advisor" data-metrics-site="Gredin Travel Advisor">
+          <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
+        </div>
       </div>
     </div>
 

@@ -2670,3 +2670,155 @@ footer .footer-nav a:hover {
     grid-column: 1 / -1;
   }
 }
+
+/* ---------- phone text size ----------
+   legacy-styles.css shrinks the root font to 45% (7.2px) on phones, and to
+   53% on a phone held sideways, but every rem size in this file assumes the
+   normal 16px. That put body text at about 8px. Restore the root here, reset
+   the bare-element sizes that were written for the shrunken root, and bring
+   the page padding down to phone scale. Last in the file so it wins. */
+@media screen and (max-width: 850px), screen and (max-height: 500px) and (pointer: coarse) {
+  html {
+    font-size: 100%;
+  }
+
+  li,
+  button,
+  label,
+  input,
+  p {
+    font-size: 1rem;
+  }
+
+  a {
+    font-size: inherit;
+  }
+
+  h3 {
+    padding: 0;
+  }
+
+  .main-head .logo h1 {
+    font-size: 1.2rem;
+  }
+
+  .topbar-page {
+    font-size: 0.95rem;
+    padding-left: 12px;
+  }
+
+  .intro .intro-text h2 {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+    line-height: 1.1;
+    padding-top: 1.75rem;
+  }
+
+  .intro .intro-text h3 {
+    font-size: 1.6rem;
+    padding: 0.6rem 0;
+  }
+
+  .intro .intro-text .credential-line,
+  .intro .company-history li {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  .intro .skills {
+    gap: 0.5rem;
+    margin: 1.25rem 0 1.75rem;
+  }
+
+  .intro .skills li {
+    font-size: 0.95rem;
+    padding: 0.4rem 0.9rem;
+  }
+
+  .intro .intro-text .bio p {
+    font-size: 1.0625rem;
+  }
+
+  .projects-page,
+  .resume-page,
+  .observability-page,
+  .contact-page {
+    padding: 2rem 1.25rem;
+  }
+
+  .featured-project,
+  .contact-form form,
+  .contact-status {
+    padding: 1.4rem 1.25rem;
+  }
+
+  .projects-head .kicker,
+  .resume-head .kicker,
+  .observability-head .kicker,
+  .contact-head .kicker,
+  .featured-label,
+  .featured-project .skills li,
+  .resume-card .skills li {
+    font-size: 0.9rem;
+  }
+
+  .projects-intro,
+  .resume-intro,
+  .observability-intro,
+  .contact-intro,
+  .featured-project-copy > p {
+    font-size: 1.0625rem;
+  }
+
+  .project-copy p,
+  .resume-card p,
+  .obs-section-sub {
+    font-size: 1rem;
+  }
+
+  .featured-facts li,
+  .obs-section-sub {
+    line-height: 1.5;
+  }
+
+  .stack-layer-detail,
+  .contact-note,
+  .contact-form form label,
+  .obs-repo-desc,
+  .obs-repo-meta,
+  .obs-uptime-data-item dd {
+    font-size: 0.9rem;
+  }
+
+  .obs-metric-label,
+  .obs-metric-note,
+  .obs-metric-readout,
+  .obs-metric-axis,
+  .obs-metric-updated,
+  .obs-uptime-card-host,
+  .mobile-drawer .drawer-label,
+  .mobile-drawer .drawer-display-row-label {
+    font-size: 0.8125rem;
+  }
+
+  .obs-uptime-percent small,
+  .obs-uptime-data-item dt,
+  .gh-contrib-months,
+  .gh-contrib-daylabels,
+  .gh-contrib-legend {
+    font-size: 0.75rem;
+  }
+
+  footer {
+    padding: 1.25rem;
+  }
+
+  footer .footer-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  footer .footer-copyright,
+  footer .footer-nav a {
+    font-size: 1rem;
+  }
+}

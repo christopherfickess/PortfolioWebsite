@@ -10,8 +10,11 @@ import { bioSections } from "../../data/bio.js";
 >
   <article class="about-page">
     <header>
-      <p class="kicker">About</p>
-      <h2>My story</h2>
+      <div>
+        <p class="kicker">About</p>
+        <h2>My story</h2>
+      </div>
+      <img class="about-photo" src="/img/fickess-physics.jpg" alt="Chris Fickess, with glowing magnetic field lines in the background" width="720" height="720" />
     </header>
     {bioSections.map((section) => (
       <section id={section.id}>

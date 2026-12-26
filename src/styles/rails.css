@@ -1364,7 +1364,7 @@ footer .footer-nav a:hover {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.6rem;
 }
 
@@ -1425,10 +1425,6 @@ footer .footer-nav a:hover {
 /* ---------- featured project (Starlight) ---------- */
 
 .featured-project {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 2.5rem;
-  align-items: start;
   background: var(--bg-soft);
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -1439,109 +1435,61 @@ footer .footer-nav a:hover {
 .featured-label {
   display: inline-block;
   font-family: "SFMono-Regular", Consolas, Menlo, monospace;
-  font-size: 1.05rem;
+  font-size: 0.9rem;
   color: var(--accent);
   margin-bottom: 0.8rem;
 }
 
-.featured-project-copy h3 {
-  font-family: "Frank Ruhl Libre", Georgia, serif;
+.featured-project h3 {
   font-size: 1.7rem;
-  margin: 0 0 1rem;
+  line-height: 1.25;
 }
 
-.featured-project-copy > p {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.15rem;
+.featured-lead {
+  font-size: 1.125rem;
   line-height: 1.6;
   color: var(--text-muted);
-  margin: 0 0 1.4rem;
-  max-width: 60ch;
+  margin-top: 0.75rem;
+  max-width: 44rem;
 }
 
-.featured-facts {
-  list-style: none;
-  margin: 0 0 1.6rem;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
+.case-study {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 2.5rem;
+  margin: 2rem 0;
 }
 
-.featured-facts li {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1rem;
-  color: var(--text-muted);
-  padding-left: 1.2rem;
-  position: relative;
+.case-study div {
+  border-top: 2px solid var(--accent);
+  padding-top: 0.9rem;
 }
 
-.featured-facts li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.featured-facts strong {
+.case-study dt {
+  font-weight: 600;
   color: var(--text);
+}
+
+.case-study dd {
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-top: 0.35rem;
 }
 
 .featured-project .skills {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 .featured-project .skills li {
   font-family: "SFMono-Regular", Consolas, Menlo, monospace;
-  font-size: 1.05rem;
+  font-size: 0.9rem;
   padding: 0.4rem 0.95rem;
   border-radius: 6px;
   background: var(--chip-bg);
   border: 1px solid var(--border);
   color: var(--accent);
-}
-
-.stack-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.stack-layer {
-  background: var(--chip-bg);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
-  padding: 0.8rem 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.stack-layer-name {
-  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
-  font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.stack-layer-detail {
-  font-family: "Montserrat", sans-serif;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.projects-grid + .section-divider {
-  margin-top: 2.5rem;
 }
 
 .section-divider {
@@ -1554,9 +1502,9 @@ footer .footer-nav a:hover {
   border-top: 1px solid var(--border);
 }
 
-@media screen and (max-width: 900px) {
-  .featured-project {
-    grid-template-columns: 1fr;
+@media screen and (max-width: 640px) {
+  .case-study {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2757,8 +2705,6 @@ footer .footer-nav a:hover {
   .resume-head .kicker,
   .observability-head .kicker,
   .contact-head .kicker,
-  .featured-label,
-  .featured-project .skills li,
   .resume-card .skills li {
     font-size: 0.9rem;
   }
@@ -2767,7 +2713,7 @@ footer .footer-nav a:hover {
   .resume-intro,
   .observability-intro,
   .contact-intro,
-  .featured-project-copy > p {
+  .featured-lead {
     font-size: 1.0625rem;
   }
 
@@ -2777,12 +2723,10 @@ footer .footer-nav a:hover {
     font-size: 1rem;
   }
 
-  .featured-facts li,
   .obs-section-sub {
     line-height: 1.5;
   }
 
-  .stack-layer-detail,
   .contact-note,
   .contact-form form label,
   .obs-repo-desc,

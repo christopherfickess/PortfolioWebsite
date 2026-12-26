@@ -41,6 +41,11 @@ function formatDate(dateString) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+// A whole UTC day, so it reads the same in every time zone.
+function formatDay(dateString) {
+  return new Date(dateString).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
+}
+
 function daysUntil(dateString) {
   if (!dateString) return null;
   const target = new Date(dateString).getTime();
@@ -70,11 +75,12 @@ function expiryValue(dateString) {
   return { value: days + " days", warn: days <= 14 };
 }
 
-function incidentValue(incident) {
+function incidentValue(incident, status) {
   if (!incident || !incident.startedAt) return { value: "None recorded", warn: false };
   const started = new Date(incident.startedAt).getTime();
   if (Number.isNaN(started)) return { value: "None recorded", warn: false };
-  if (!incident.endedAt) {
+  // UptimeRobot can leave the end date out after a recovery, so trust the status.
+  if (!incident.endedAt && status !== "up") {
     return { value: "Ongoing since " + (formatDate(incident.startedAt) || "recently"), warn: true };
   }
   const daysAgo = Math.floor((Date.now() - started) / 86400000);
@@ -84,15 +90,19 @@ function incidentValue(incident) {
 function monitorCard(monitor) {
   const statusWord = STATUS_WORD[monitor.status] || STATUS_WORD.unknown;
   const duration = formatDuration(monitor.stateDurationSeconds);
-  const name = escapeHtml(monitor.name);
+  // Monitors are often named after their address: show it without the https://.
+  const name = escapeHtml(monitor.name.replace(/^https?:\/\//, "").replace(/\/$/, ""));
   const host = monitor.url ? escapeHtml(hostnameOf(monitor.url)) : "";
   const showHost = host && host !== name;
   const monitoringSince = formatDate(monitor.monitoringSince);
   const ssl = expiryValue(monitor.sslExpiryDateTime);
   const domain = expiryValue(monitor.domainExpireDate);
-  const incident = incidentValue(monitor.lastIncident);
+  const incident = monitor.countedSince && !monitor.lastIncident
+    ? { value: "None since " + formatDay(monitor.countedSince), warn: false }
+    : incidentValue(monitor.lastIncident, monitor.status);
 
   const mtbf = formatDuration(monitor.mtbfSeconds);
+  const period = monitor.countedSince ? "since " + formatDay(monitor.countedSince) : "30d";
 
   const items = [
     dataItem(monitor.status === "down" ? "Down for" : "Up for", duration),
@@ -102,7 +112,7 @@ function monitorCard(monitor) {
     dataItem("Monitor type", monitor.type),
     dataItem("Timeout", monitor.timeoutSeconds ? monitor.timeoutSeconds + "s" : null),
     dataItem("Monitoring since", monitoringSince),
-    dataItem("Incidents (30d)", monitor.incidentCount30d !== null ? String(monitor.incidentCount30d) : null),
+    dataItem(monitor.countedSince ? "Incidents" : "Incidents (30d)", monitor.incidentCount30d !== null ? String(monitor.incidentCount30d) : null),
     dataItem("Avg between incidents", mtbf),
     dataItem("SSL cert", ssl.value, ssl.warn),
     dataItem("Domain", domain.value, domain.warn),
@@ -119,7 +129,7 @@ function monitorCard(monitor) {
 
   const uptimePercentText =
     monitor.uptimePercent30d !== null && monitor.uptimePercent30d !== undefined
-      ? '<span class="obs-uptime-percent">' + monitor.uptimePercent30d.toFixed(2) + "%<small>30d</small></span>"
+      ? '<span class="obs-uptime-percent">' + monitor.uptimePercent30d.toFixed(2) + "%<small>" + period + "</small></span>"
       : "";
 
   return (

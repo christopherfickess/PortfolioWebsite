@@ -7,7 +7,4 @@ const templateHost = "https://redesign-rails-nav-theme--starlight-dogfood-test-1
 export const projectLinks = {
   travelAdvisor: "https://travel.starlight-dogfood.me/",
   photographyStudio: `${templateHost}/Photography-Studio/`,
-  website1: `${templateHost}/Website1/index.html`,
-  website2: `${templateHost}/Website2/index.html`,
-  website3: `${templateHost}/Website3/index.html`,
 };

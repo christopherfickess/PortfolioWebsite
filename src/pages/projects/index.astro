@@ -1,16 +1,32 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
-import website1 from "../../assets/img/Website1.PNG";
-import website2 from "../../assets/img/Website2.PNG";
-import website3 from "../../assets/img/Website3.PNG";
 import travelAdvisor from "../../assets/img/TravelAdvisor.png";
 import photographyStudio from "../../assets/img/PhotographyStudio.png";
 import { projectLinks } from "../../data/project-links.js";
+
+const caseStudy = [
+  {
+    heading: "The goal",
+    text: "Run a personal cluster by the rules I'd expect at work, so what I learn here carries over.",
+  },
+  {
+    heading: "How changes ship",
+    text: "Every change is a pull request that Flux applies to the cluster. Nothing is applied by hand, so Git always shows what is running and why.",
+  },
+  {
+    heading: "How it's protected",
+    text: "Admin pages are only reachable over Tailscale, never from the public internet. Kyverno enforces policy, Trivy scans for vulnerabilities, and Tetragon watches what runs using eBPF.",
+  },
+  {
+    heading: "How I know it's healthy",
+    text: "Prometheus collects metrics and Loki collects logs. Grafana puts both on dashboards, and Alertmanager sends the alerts.",
+  },
+];
 ---
 <BaseLayout
   title="Projects | Christopher Fickess"
-  description="Websites and tools built by Chris Fickess: a photography studio with online booking, a travel advisor and more."
+  description="Projects by Chris Fickess: a Kubernetes homelab run like production, a live travel advisor site and a photography studio template."
   current="projects"
   pageTitle="Projects"
   logoSrc="/icon/fickess1.PNG"
@@ -19,49 +35,31 @@ import { projectLinks } from "../../data/project-links.js";
     <header class="projects-head">
       <p class="kicker">Projects</p>
       <h2>What I build</h2>
-      <p class="projects-intro">A mix of real infrastructure work and the front-end practice that got me comfortable with the web side of this site. The homelab below is actively maintained; after it come a live travel site, a photography template, and the three early learning exercises they grew out of.</p>
+      <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come two websites I designed and built.</p>
     </header>
 
-    <div class="featured-project">
-      <div class="featured-project-copy">
-        <span class="featured-label">Featured &middot; actively maintained</span>
-        <h3>Starlight: Personal Kubernetes Homelab</h3>
-        <p>A self-hosted Kubernetes cluster run the way production infrastructure should be: every change goes through Flux and a pull request, nothing gets applied by hand. It's where I test ideas (GitOps workflows, policy enforcement, zero-trust networking) before they go near a real environment, and where a few of my own tools actually run.</p>
-        <ul class="featured-facts">
-          <li><strong>GitOps:</strong> every change through Flux + a PR, nothing applied by hand</li>
-          <li><strong>Zero-trust networking:</strong> admin surfaces are Tailscale-only, never public</li>
-          <li><strong>Policy &amp; runtime security:</strong> Kyverno, Tetragon (eBPF), Trivy scanning</li>
-          <li><strong>Full observability:</strong> Grafana, Prometheus, Loki, Alertmanager</li>
-        </ul>
-        <ul class="skills">
-          <li>#kubernetes</li>
-          <li>#flux</li>
-          <li>#terraform</li>
-          <li>#tailscale</li>
-          <li>#kyverno</li>
-        </ul>
-      </div>
-      <div class="stack-card" aria-hidden="true">
-        <div class="stack-layer">
-          <span class="stack-layer-name">GitOps</span>
-          <span class="stack-layer-detail">Flux &middot; PR-reviewed</span>
-        </div>
-        <div class="stack-layer">
-          <span class="stack-layer-name">Security</span>
-          <span class="stack-layer-detail">Kyverno &middot; Tetragon &middot; Trivy</span>
-        </div>
-        <div class="stack-layer">
-          <span class="stack-layer-name">Observability</span>
-          <span class="stack-layer-detail">Grafana &middot; Prometheus &middot; Loki</span>
-        </div>
-        <div class="stack-layer">
-          <span class="stack-layer-name">Platform</span>
-          <span class="stack-layer-detail">Kubernetes &middot; Tailscale</span>
-        </div>
-      </div>
-    </div>
+    <article class="featured-project">
+      <span class="featured-label">Case study &middot; actively maintained</span>
+      <h3>Starlight: a Kubernetes homelab run like production</h3>
+      <p class="featured-lead">Starlight is my self-hosted Kubernetes cluster. I try new ideas here before they go near a real environment, and a few of my own tools run on it.</p>
+      <dl class="case-study">
+        {caseStudy.map((part) => (
+          <div>
+            <dt>{part.heading}</dt>
+            <dd>{part.text}</dd>
+          </div>
+        ))}
+      </dl>
+      <ul class="skills">
+        <li>#kubernetes</li>
+        <li>#flux</li>
+        <li>#terraform</li>
+        <li>#tailscale</li>
+        <li>#kyverno</li>
+      </ul>
+    </article>
 
-    <h3 class="section-divider">Sites and templates</h3>
+    <h3 class="section-divider">Websites</h3>
     <div class="projects-grid">
       <a class="project-card" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">
         <div class="project-thumb">
@@ -79,37 +77,6 @@ import { projectLinks } from "../../data/project-links.js";
         <div class="project-copy">
           <h3>Fox &amp; Fern Photography</h3>
           <p>Photographer portfolio and booking template: filterable gallery with lightbox, packages, FAQ, and a working Netlify form. All content in one data file.</p>
-        </div>
-      </a>
-    </div>
-
-    <h3 class="section-divider">Earlier practice builds</h3>
-    <div class="projects-grid">
-      <a class="project-card" href={projectLinks.website1} target="_blank" rel="noopener">
-        <div class="project-thumb">
-          <Image src={website1} alt="Website1: Flourish Collective screenshot" width={640} format="webp" quality={70} loading="lazy" />
-        </div>
-        <div class="project-copy">
-          <h3>Flourish Collective</h3>
-          <p>Early flexbox practice: course-style landing page, starry hero, green CTA.</p>
-        </div>
-      </a>
-      <a class="project-card" href={projectLinks.website2} target="_blank" rel="noopener">
-        <div class="project-thumb">
-          <Image src={website2} alt="Website2: Fox Photography screenshot" width={640} format="webp" quality={70} loading="lazy" />
-        </div>
-        <div class="project-copy">
-          <h3>Fox Photography</h3>
-          <p>Nature/photo one-pager, fox mascot, plum accent, Formspree contact form.</p>
-        </div>
-      </a>
-      <a class="project-card" href={projectLinks.website3} target="_blank" rel="noopener">
-        <div class="project-thumb">
-          <Image src={website3} alt="Website3: Travelly screenshot" width={640} format="webp" quality={70} loading="lazy" />
-        </div>
-        <div class="project-copy">
-          <h3>Travelly</h3>
-          <p>Travel-agency landing page, animated clouds, sky blue, Poppins + Pattaya.</p>
         </div>
       </a>
     </div>

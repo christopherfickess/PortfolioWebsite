@@ -37,7 +37,7 @@ const caseStudy = [
     <header class="projects-head">
       <p class="kicker">Projects</p>
       <h2>What I build</h2>
-      <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come CutList, a 3D design app for woodworking, and the websites I designed and built.</p>
+      <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come a travel site with secure customer accounts, CutList, a 3D design app for woodworking, and the websites I designed and built.</p>
     </header>
 
     <article class="featured-project">
@@ -62,6 +62,22 @@ const caseStudy = [
     </article>
 
     <article class="featured-project">
+      <span class="featured-label">Case study &middot; live demo</span>
+      <h3>Gredin: real sign-in security on a $0 hosting bill</h3>
+      <p class="featured-lead">A demo travel site with customer accounts: passkeys, two-factor sign-in and a database, all on free plans. The case study covers how it's built, what happens when each part fails, and what broke along the way.</p>
+      <ul class="skills">
+        <li>#cloudflare</li>
+        <li>#passkeys</li>
+        <li>#sql</li>
+        <li>#github-actions</li>
+      </ul>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="/projects/travel-site/">Read the case study</a>
+        <a class="btn btn-ghost" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">Visit the site</a>
+      </div>
+    </article>
+
+    <article class="featured-project">
       <span class="featured-label">Side project &middot; in private testing</span>
       <h3>CutList: from 3D design to finished furniture</h3>
       <p class="featured-lead">A 3D design app for furniture, cabinets and DIY builds. You push and pull real boards into shape, and it works out the cut list, the shopping list with a cost estimate, and step-by-step build instructions. It runs in the browser on a phone or a computer.</p>
@@ -81,7 +97,7 @@ const caseStudy = [
         </div>
         <div class="project-copy">
           <h3>Gredin Travel Advisor</h3>
-          <p>Live demo site for a travel advisor: guides to eleven cities, field notes, and a contact form. Plain HTML, CSS and JavaScript on Cloudflare, deployed by GitHub Actions.</p>
+          <p>Live demo site for a travel advisor: guides to eleven cities, field notes, a trip planner form and customer accounts. Plain HTML, CSS and JavaScript on Cloudflare, deployed by GitHub Actions.</p>
         </div>
       </a>
       <a class="project-card" href={projectLinks.photographyStudio} target="_blank" rel="noopener">

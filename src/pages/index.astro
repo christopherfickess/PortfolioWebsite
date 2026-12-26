@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroIllustration from "../components/HeroIllustration.astro";
+import { bioSections } from "../data/bio.js";
 
 const results = [
   { value: "35%", label: "lower Kubernetes cluster cost at Boeing" },
@@ -90,11 +91,17 @@ const jobs = [
         </ul>
       </section>
 
-      <section class="home-section home-story">
-        <h3>My story</h3>
-        <p>Before any of this, I spent five years doing finish carpentry, a trade with no room for "close enough." You cut the piece, you install it, and it's either right or it's wrong in front of the client. That taught me to measure twice and build once, long before I ever heard the phrase applied to software.</p>
-        <p>At UCO I kept signing up for the courses that weren't required. The one I'm proudest of is General Relativity. It wasn't in the catalog, so I petitioned the university to add it. UCO agreed, the course ran, and turnout ended up higher than the same course drew at the top two universities in Oklahoma.</p>
-        <p>Site reliability engineering is where those two instincts meet: systems built to a tight tolerance, failure modes reasoned through instead of guessed at, and the same refusal I had on a job site to hand over something that's merely "close enough."</p>
+      <section class="home-section">
+        <h3>My story, the cliff notes</h3>
+        <ul class="home-story">
+          {bioSections.map((section) => (
+            <li>
+              <h4><a href={`/about/#${section.id}`}>{section.heading}</a></h4>
+              <p>{section.short}</p>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-ghost home-story-more" href="/about/">Read the full bio</a>
       </section>
     </div>
   </div>

@@ -88,6 +88,31 @@ test("uptime: fetched once, then cached, and the old answer covers a failed refr
   assert.equal((await getUptime()).status, 503);
 });
 
+test("uptime: the portfolio's numbers start after its launch, other monitors use 30 days", async (context) => {
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  context.mock.method(Date, "now", () => new Date("2026-12-26T00:00:00Z").getTime());
+  const statsFrom = {};
+  const oldIncident = { startedAt: "2026-12-13T10:14:10.737Z", endedAt: null };
+  context.mock.method(globalThis, "fetch", async (url) => {
+    const { pathname, searchParams } = new URL(url);
+    if (pathname.endsWith("/stats/uptime")) {
+      statsFrom[pathname.split("/").at(-3)] = searchParams.get("from");
+      return Response.json({ uptime: 100, incident_count: 0 });
+    }
+    const shared = { status: "UP", createDateTime: "2026-11-02T03:00:58.000Z", lastIncident: oldIncident };
+    return Response.json({ data: [{ id: 1, url: "https://fickess.starlight-dogfood.me/", ...shared }, { id: 2, url: "https://example.com/", ...shared }] });
+  });
+  const response = await worker.fetch(new Request(`${SITE}/api/uptime`), env, { waitUntil: (promise) => promise });
+  const [portfolio, other] = (await response.json()).monitors;
+
+  assert.equal(statsFrom[1], "2026-12-25T00:00:00.000Z");
+  assert.equal(portfolio.countedSince, "2026-12-25T00:00:00.000Z");
+  assert.equal(portfolio.lastIncident, null);
+  assert.equal(statsFrom[2], "2026-11-26T00:00:00.000Z");
+  assert.equal(other.countedSince, null);
+  assert.deepEqual(other.lastIncident, oldIncident);
+});
+
 test("metrics: hours without requests are filled in, and only the shown numbers are sent", async (context) => {
   let stored;
   globalThis.caches = { default: { match: async () => stored?.clone(), put: async (key, response) => { stored = response; } } };

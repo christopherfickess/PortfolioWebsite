@@ -10,6 +10,27 @@ import { cachedJson, jsonResponse } from "./cached-json.js";
 
 const FRESH_FOR_MS = 150000; // under the 5-minute monitor check interval
 
+// Days to leave out of a site's numbers, by host name. The portfolio's monitor
+// is older than the site: it recorded the address as down until the launch on
+// 2026-12-24. Counting starts on the first full day after it, and the page
+// says so.
+const COUNT_FROM = {
+  "fickess.starlight-dogfood.me": "2026-12-25T00:00:00.000Z",
+};
+
+function countFromFor(monitorUrl) {
+  try {
+    return COUNT_FROM[new URL(monitorUrl).hostname] || null;
+  } catch {
+    return null;
+  }
+}
+
+// True when `date` is before the day counting starts.
+function isBefore(date, countFrom) {
+  return Boolean(countFrom && date && new Date(date) < new Date(countFrom));
+}
+
 function normalizeStatus(raw) {
   if (typeof raw === "string") {
     const status = raw.toLowerCase();
@@ -21,8 +42,10 @@ function normalizeStatus(raw) {
   return "unknown";
 }
 
-async function fetchUptimePercent(apiKey, monitorId) {
-  const from = new Date(Date.now() - 30 * 86400000).toISOString();
+async function fetchUptimePercent(apiKey, monitorId, countFrom) {
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+  const countedSince = isBefore(thirtyDaysAgo, countFrom) ? countFrom : null;
+  const from = countedSince || thirtyDaysAgo;
   const to = new Date().toISOString();
   const url =
     "https://api.uptimerobot.com/v3/monitors/" +
@@ -36,6 +59,7 @@ async function fetchUptimePercent(apiKey, monitorId) {
     if (!response.ok) return null;
     const stats = await response.json();
     return {
+      countedSince, // null for the usual 30 days
       uptimePercent: typeof stats.uptime === "number" ? stats.uptime : null,
       incidentCount: typeof stats.incident_count === "number" ? stats.incident_count : null,
       mtbfSeconds: typeof stats.mtbf === "number" ? stats.mtbf : null,
@@ -43,6 +67,15 @@ async function fetchUptimePercent(apiKey, monitorId) {
   } catch {
     return null;
   }
+}
+
+function lastCountedIncident(monitor) {
+  if (!monitor.lastIncident) return null;
+  const startedAt = monitor.lastIncident.startedAt || monitor.lastIncident.started_at || null;
+  const endedAt = monitor.lastIncident.endedAt || monitor.lastIncident.ended_at || null;
+  // An old incident still shows while the site is down.
+  if (isBefore(startedAt, countFromFor(monitor.url)) && normalizeStatus(monitor.status) === "up") return null;
+  return { startedAt, endedAt };
 }
 
 async function buildSnapshot(apiKey) {
@@ -54,7 +87,7 @@ async function buildSnapshot(apiKey) {
   const data = await response.json();
   const rawMonitors = Array.isArray(data) ? data : data.data || data.monitors || [];
 
-  const uptimeStats = await Promise.all(rawMonitors.map((monitor) => fetchUptimePercent(apiKey, monitor.id)));
+  const uptimeStats = await Promise.all(rawMonitors.map((monitor) => fetchUptimePercent(apiKey, monitor.id, countFromFor(monitor.url))));
 
   return rawMonitors.map((monitor, index) => ({
     name: monitor.friendlyName || monitor.friendly_name || monitor.name || "Unnamed monitor",
@@ -64,13 +97,9 @@ async function buildSnapshot(apiKey) {
     intervalSeconds: typeof monitor.interval === "number" ? monitor.interval : null,
     sslExpiryDateTime: monitor.sslExpiryDateTime || null,
     domainExpireDate: monitor.domainExpireDate || null,
-    lastIncident: monitor.lastIncident
-      ? {
-          startedAt: monitor.lastIncident.startedAt || monitor.lastIncident.started_at || null,
-          endedAt: monitor.lastIncident.endedAt || monitor.lastIncident.ended_at || null,
-        }
-      : null,
+    lastIncident: lastCountedIncident(monitor),
     monitoringSince: monitor.createDateTime || null,
+    countedSince: uptimeStats[index]?.countedSince ?? null,
     type: monitor.type || null,
     region: Array.isArray(monitor.regionalData?.REGION) ? monitor.regionalData.REGION.join(", ") : null,
     timeoutSeconds: typeof monitor.timeout === "number" ? monitor.timeout : null,

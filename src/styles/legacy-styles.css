@@ -289,14 +289,6 @@ footer {
     nav li {
       padding: 0rem 1.57rem; }
 
-  .splash {
-    display: none; }
-
-  .intro-images {
-    background: url("/img/splash.png");
-    background-repeat: no-repeat;
-    background-size: contain; }
-
   .travelly,
   .chris-project {
     display: flex;

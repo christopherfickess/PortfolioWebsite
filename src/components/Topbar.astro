@@ -4,12 +4,7 @@
 // One copy, used by every page - the interactive bits (theme-opt
 // clicks, display dropdown open/close) are all wired from the single
 // shared src/scripts/site.js module, not duplicated per page either.
-const {
-  pageTitle,
-  logoSrc = "/img/fickess-profile.jpeg",
-  logoAlt = "Chris Fickess",
-  logoIsMark = false,
-} = Astro.props;
+const { pageTitle } = Astro.props;
 
 // Swatch colors come from a CSS class per preset (rails.css), not an
 // inline style="" attribute - a strict CSP's style-src also governs
@@ -23,7 +18,7 @@ import { PRESETS } from "../data/presets.js";
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <div class="logo">
-      <img src={logoSrc} alt={logoAlt} width="90" class={logoIsMark ? "logo-mark" : undefined} />
+      <img src="/icon/fickess1.PNG" alt="Chris Fickess" width="90" />
       <h1>Chris Fickess</h1>
     </div>
     <span class="topbar-page">{pageTitle}</span>

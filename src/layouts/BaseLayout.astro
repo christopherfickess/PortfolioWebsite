@@ -1,5 +1,4 @@
 ---
-import Starfield from "../components/Starfield.astro";
 import NavRail from "../components/NavRail.astro";
 import UtilityRail from "../components/UtilityRail.astro";
 import MobileDrawer from "../components/MobileDrawer.astro";
@@ -13,9 +12,6 @@ const {
   description = "Chris Fickess | Site Reliability Engineer",
   current,
   pageTitle,
-  logoSrc,
-  logoAlt,
-  logoIsMark,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is set in astro.config.mjs
@@ -40,11 +36,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is
     <script is:inline src="/theme-boot.js"></script>
   </head>
   <body>
-    <Starfield />
     <NavRail current={current} />
     <UtilityRail />
     <MobileDrawer />
-    <Topbar pageTitle={pageTitle} logoSrc={logoSrc} logoAlt={logoAlt} logoIsMark={logoIsMark} />
+    <Topbar pageTitle={pageTitle} />
     <slot />
     <Footer />
     <script>

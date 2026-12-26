@@ -192,57 +192,9 @@ h1, h2, h3, h4, h5, p, a, li, label, input, button {
   color: inherit;
 }
 
-h1, h2, h3, .intro h2, .intro h3 {
+h1, h2, h3 {
   font-family: "Frank Ruhl Libre", Georgia, serif;
   font-weight: 600;
-}
-
-.intro h2 {
-  font-size: 7rem;
-  /* Drives the name's two-tone gradient off the same --icon-gradient
-     every preset already sets, rather than a hardcoded blue/magenta -
-     this makes the hero name switch tone right along with the rail
-     icons and the preset dots, in both themes, unconditionally (the
-     legacy gradient in styles.css only applied inside a max-width media
-     query). */
-  background: var(--icon-gradient);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  display: inline-block;
-}
-
-.intro h3 {
-  font-size: 3.2rem;
-}
-
-.intro .credential-line {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.25rem;
-  font-weight: 500;
-  color: var(--text-muted);
-  margin: 0.6rem 0 0;
-}
-
-.intro .company-history {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0;
-  list-style: none;
-  margin: 0.4rem 0 0;
-  padding: 0;
-  font-family: "Montserrat", sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.intro .company-history li:not(:last-child)::after {
-  content: "\2022";
-  margin: 0 0.6rem;
-  color: var(--border);
 }
 
 /* ---------- top bar ----------
@@ -413,61 +365,6 @@ body {
 
 .logo img:hover {
   transform: scale(1.08);
-}
-
-/* ---------- intro bio ---------- */
-
-.intro .skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  list-style: none;
-  margin: 1.8rem 0 2rem;
-  padding: 0;
-}
-
-.intro .skills li {
-  font-family: "Montserrat", sans-serif;
-  font-size: 1.15rem;
-  font-weight: 600;
-  padding: 0.5rem 1.2rem;
-  border-radius: 999px;
-  background: var(--chip-bg);
-  border: 1px solid var(--border);
-  color: var(--text);
-}
-
-.intro .bio {
-  display: flex;
-  flex-direction: column;
-  gap: 1.6rem;
-  max-width: 58rem;
-}
-
-.intro .bio-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.intro .bio-label {
-  font-family: "Frank Ruhl Libre", Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.3rem;
-  color: var(--accent);
-  margin: 0;
-}
-
-.intro .bio p {
-  font-family: "Montserrat", sans-serif;
-  font-style: normal;
-  font-size: 1.15rem;
-  font-weight: 400;
-  line-height: 1.6;
-  color: var(--text-muted);
-  padding-top: 0;
-  margin: 0;
 }
 
 /* ---------- rails ---------- */
@@ -744,10 +641,7 @@ body {
 
 /* ---------- burger (mobile) ---------- */
 
-/* px, not rem: legacy-styles.css shrinks the root font-size to 53%/45%
-   at narrow widths, so rem-based offsets here shrank while the 42px
-   button didn't - that's what pushed the burger onto the avatar. Centered
-   vertically in the 68px .main-head: (68 - 42) / 2 = 13px. */
+/* Centered vertically in the 68px .main-head: (68 - 42) / 2 = 13px. */
 #burger-toggle {
   display: none;
   position: fixed;
@@ -776,8 +670,7 @@ body {
 /* The drawer is a <nav>, so legacy-styles.css's bare `nav` rules
    (margin: 2rem, width: 80-90% at small widths) were landing on it too -
    that margin is what floated it off the top/left edge. margin and
-   max-width reset explicitly; sizes in px for the same root-font reason
-   as #burger-toggle above. */
+   max-width reset explicitly. */
 .mobile-drawer {
   position: fixed;
   top: 0;
@@ -1647,12 +1540,16 @@ footer .footer-nav a:hover {
   color: var(--text-muted);
 }
 
+.projects-grid + .section-divider {
+  margin-top: 2.5rem;
+}
+
 .section-divider {
   font-family: "Frank Ruhl Libre", Georgia, serif;
   font-size: 1.3rem;
   font-weight: 600;
   color: var(--text);
-  margin: 0 0 1.3rem;
+  margin-bottom: 1.3rem;
   padding-top: 0.5rem;
   border-top: 1px solid var(--border);
 }
@@ -1881,6 +1778,10 @@ footer .footer-nav a:hover {
 .intro-images svg {
   position: relative;
   z-index: 1;
+  display: block;
+  width: 90%;
+  height: auto;
+  margin-top: 19.95%;
 }
 
 /* .splash is now a plain <div>, not an <img> - img/splash.png's own
@@ -1894,10 +1795,13 @@ footer .footer-nav a:hover {
    aspect-ratio matching the source file's own 947x911 pixels. */
 .intro-images .splash {
   z-index: 0;
-  height: 36rem;
+  position: absolute;
+  top: 0;
+  right: -3.05%;
+  width: 57.87%;
+  height: auto;
+  margin-top: -3.18%;
   aspect-ratio: 947 / 911;
-  top: -2rem;
-  right: -2rem;
   background: var(--icon-gradient);
   -webkit-mask-image: url(/img/splash.png);
   mask-image: url(/img/splash.png);
@@ -1924,70 +1828,230 @@ footer .footer-nav a:hover {
   fill: var(--accent);
 }
 
-/* ---------- hero layout: anchor illustration near the top ----------
-   The legacy .intro row used align-items:center, which vertically
-   centers the short illustration column against the now much taller
-   bio-text column - on a normal window that drops the illustration's
-   top (the person's head) above the fold, reading as "chopped off"
-   until you scroll. Top-aligning both columns keeps the whole
-   illustration together right at the top of the page instead. */
-.intro {
-  align-items: flex-start;
+/* ---------- home page ----------
+   Wide screens: the hero beside the illustration, everything else below.
+   Phones: one column, with the illustration last. The illustration's own
+   sizes are percentages of its column, so it scales as one picture. */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-items: center;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 3rem 4rem;
 }
 
-.intro-images {
-  padding-top: 2.5rem;
+/* Starts right under the top bar, which hides the blob's flat top edge. */
+.home .intro-images {
+  align-self: start;
+  margin-top: -3rem;
 }
 
-/* ---------- hero composition on smaller screens ----------
-   On a normal desktop window the hero keeps its original rules above
-   (fixed 568px-tall SVG box, 36rem blob) - that's the reference look.
-   Those fixed sizes only hold up while the illustration column is wide;
-   on a sideways phone the blob dwarfed the art, and under 850px
-   legacy-styles.css hid the themed blob altogether and put the raw
-   blue/pink splash.png behind the art instead (different color, shape
-   and position, ignoring the Display preset).
+.home-body {
+  grid-column: 1 / -1;
+}
 
-   So below 1100px the same picture is rebuilt with every size and offset
-   as a percentage of the column width, measured off the original
-   desktop render at 1536px wide - the proportions picked as the
-   reference look (art 90% of the column, starting 19.95% of column
-   width down; blob 64.3% of the art's width, top 25.7% of art width
-   above the art, right edge 14.5% of art width past it). It's that
-   desktop composition, scaled.
-   Margins (not top/right) carry the vertical offsets because margin
-   percentages are relative to width, which keeps everything locked to
-   one scale. */
-@media screen and (max-width: 1100px) {
-  .intro-images {
-    padding-top: 0;
-  }
+.home-hero h2 {
+  font-size: clamp(2.5rem, 4.4vw, 4rem);
+  line-height: 1.1;
+  /* Follows the Display preset, like the rail icons. */
+  background: var(--icon-gradient);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
 
-  .intro-images svg {
-    display: block;
-    width: 90%;
-    height: auto;
-    margin-top: 19.95%;
-  }
+.home-role {
+  font-family: "Frank Ruhl Libre", Georgia, serif;
+  font-weight: 600;
+  font-size: 1.75rem;
+  color: var(--text);
+  margin-top: 0.5rem;
+}
 
-  .intro-images .splash {
-    display: block;
-    position: absolute;
-    top: 0;
-    right: -3.05%;
-    margin-top: -3.18%;
-    width: 57.87%;
-    height: auto;
-  }
+.home-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+
+.home-skills li {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.home-summary {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-top: 1.5rem;
+  max-width: 34rem;
+}
+
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.home-actions .btn {
+  font-size: 1rem;
+}
+
+.home-results {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.home-results li {
+  padding: 1.5rem 1.75rem;
+}
+
+.home-results li + li {
+  border-left: 1px solid var(--border);
+}
+
+.home-results strong {
+  display: block;
+  font-size: 2.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+.home-results span {
+  display: block;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-top: 0.25rem;
+}
+
+.home-section {
+  margin-top: 3.5rem;
+}
+
+.home-section h3 {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+.home-history li {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 0.35rem 2rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.home-history h4 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.home-history-dates {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.home-history-role {
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--accent);
+  margin-top: 0.2rem;
+}
+
+.home-history-summary {
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-top: 0.5rem;
+  max-width: 44rem;
+}
+
+.home-story p {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  max-width: 44rem;
+}
+
+.home-story p + p {
+  margin-top: 1rem;
 }
 
 @media screen and (max-width: 850px) {
-  /* margin-top: on phones the art stacks under the bio, and the blob's
-     small upward offset would otherwise touch the last line of text. */
-  .intro-images {
-    background: none;
-    margin-top: 16px;
-    margin-bottom: 24px;
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 2rem 1.25rem;
+  }
+
+  .home .intro-images {
+    order: 1;
+    margin-top: 0;
+  }
+
+  .home-role {
+    font-size: 1.5rem;
+  }
+
+  .home-summary {
+    font-size: 1.0625rem;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .home-skills li {
+    font-size: 0.78rem;
+    padding: 0.35rem 0.6rem;
+  }
+
+  .home-actions .btn {
+    padding: 0.75rem 1.35rem;
+  }
+
+  /* The long middle pill goes last so the two short ones share a row. */
+  .home-skills li:nth-child(2) {
+    order: 1;
+  }
+
+  .home-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .home-results li {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    align-items: center;
+    padding: 1rem 1.25rem;
+  }
+
+  .home-results li + li {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .home-results strong {
+    font-size: 2rem;
+  }
+
+  .home-history li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2205,7 +2269,7 @@ footer .footer-nav a:hover {
   margin-left: 31px;
   margin-bottom: 4px;
   font-family: "Montserrat", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -2230,7 +2294,7 @@ footer .footer-nav a:hover {
   margin-right: 3px;
   width: 28px;
   font-family: "Montserrat", sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -2290,7 +2354,7 @@ footer .footer-nav a:hover {
   gap: 4px;
   margin-top: 0.8rem;
   font-family: "Montserrat", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 
@@ -2318,13 +2382,6 @@ footer .footer-nav a:hover {
     gap: 3px;
     justify-content: flex-start;
     overflow: visible;
-    font-size: 10px;
-  }
-
-  /* Same root-font shrink as the burger: 0.68-0.72rem came out ~5px. */
-  .gh-contrib-daylabels,
-  .gh-contrib-legend {
-    font-size: 10px;
   }
 
   /* Mon/Wed/Fri stay pinned on the left while the weeks scroll under. */
@@ -2416,7 +2473,7 @@ footer .footer-nav a:hover {
 
 .obs-uptime-percent small {
   font-weight: 500;
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
   color: var(--text-muted);
@@ -2506,7 +2563,7 @@ footer .footer-nav a:hover {
 
 .obs-uptime-card-host {
   font-family: "SFMono-Regular", Consolas, Menlo, monospace;
-  font-size: 0.74rem;
+  font-size: 0.8125rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2535,7 +2592,7 @@ footer .footer-nav a:hover {
 }
 
 .obs-uptime-data-item dt {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-muted);
@@ -2556,8 +2613,7 @@ footer .footer-nav a:hover {
   color: #e5a53e !important;
 }
 
-/* ---------- Cloudflare metrics ----------
-   max() keeps small text readable where the root font shrinks on phones. */
+/* ---------- Cloudflare metrics ---------- */
 
 .obs-metric-site + .obs-metric-site {
   margin-top: 2rem;
@@ -2605,14 +2661,14 @@ footer .footer-nav a:hover {
 .obs-metric-readout,
 .obs-metric-axis,
 .obs-metric-updated {
-  font-size: max(0.95rem, 11px);
+  font-size: 0.875rem;
   line-height: 1.4;
   color: var(--text-muted);
   margin: 0;
 }
 
 .obs-metric-value {
-  font-size: max(2rem, 20px);
+  font-size: 2rem;
   font-weight: 600;
   line-height: 1.3;
   color: var(--text);
@@ -2671,33 +2727,10 @@ footer .footer-nav a:hover {
   }
 }
 
-/* ---------- phone text size ----------
-   legacy-styles.css shrinks the root font to 45% (7.2px) on phones, and to
-   53% on a phone held sideways, but every rem size in this file assumes the
-   normal 16px. That put body text at about 8px. Restore the root here, reset
-   the bare-element sizes that were written for the shrunken root, and bring
-   the page padding down to phone scale. Last in the file so it wins. */
+/* ---------- phone sizes ----------
+   Upright phones, and phones held sideways (wide but short). Last in the
+   file so it wins. */
 @media screen and (max-width: 850px), screen and (max-height: 500px) and (pointer: coarse) {
-  html {
-    font-size: 100%;
-  }
-
-  li,
-  button,
-  label,
-  input,
-  p {
-    font-size: 1rem;
-  }
-
-  a {
-    font-size: inherit;
-  }
-
-  h3 {
-    padding: 0;
-  }
-
   .main-head .logo h1 {
     font-size: 1.2rem;
   }
@@ -2705,37 +2738,6 @@ footer .footer-nav a:hover {
   .topbar-page {
     font-size: 0.95rem;
     padding-left: 12px;
-  }
-
-  .intro .intro-text h2 {
-    font-size: clamp(2.5rem, 12vw, 4rem);
-    line-height: 1.1;
-    padding-top: 1.75rem;
-  }
-
-  .intro .intro-text h3 {
-    font-size: 1.6rem;
-    padding: 0.6rem 0;
-  }
-
-  .intro .intro-text .credential-line,
-  .intro .company-history li {
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  .intro .skills {
-    gap: 0.5rem;
-    margin: 1.25rem 0 1.75rem;
-  }
-
-  .intro .skills li {
-    font-size: 0.95rem;
-    padding: 0.4rem 0.9rem;
-  }
-
-  .intro .intro-text .bio p {
-    font-size: 1.0625rem;
   }
 
   .projects-page,
@@ -2789,23 +2791,9 @@ footer .footer-nav a:hover {
     font-size: 0.9rem;
   }
 
-  .obs-metric-label,
-  .obs-metric-note,
-  .obs-metric-readout,
-  .obs-metric-axis,
-  .obs-metric-updated,
-  .obs-uptime-card-host,
   .mobile-drawer .drawer-label,
   .mobile-drawer .drawer-display-row-label {
     font-size: 0.8125rem;
-  }
-
-  .obs-uptime-percent small,
-  .obs-uptime-data-item dt,
-  .gh-contrib-months,
-  .gh-contrib-daylabels,
-  .gh-contrib-legend {
-    font-size: 0.75rem;
   }
 
   footer {

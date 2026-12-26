@@ -9,7 +9,6 @@ body {
   box-sizing: border-box; }
 
 html {
-  font-size: 62.5%;
   scroll-behavior: smooth; }
 
 body {
@@ -20,9 +19,8 @@ li,
 button,
 label,
 input,
-a,
 p {
-  font-size: 2.5rem;
+  font-size: 1rem;
   color: #dadada; }
 
 h1 {
@@ -44,6 +42,7 @@ h5 {
   color: #dadada; }
 
 a {
+  font-size: inherit;
   text-decoration: none;
   color: #dadada; }
 
@@ -88,29 +87,6 @@ nav {
 svg {
   width: 90%; }
 
-.intro {
-  min-height: 90vh;
-  width: 90%;
-  margin: auto;
-  flex-wrap: wrap;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-direction: row; }
-  .intro h2 {
-    font-size: 8rem;
-    padding-top: 2rem;
-    background: linear-gradient(45deg, #00E0FF, #FA00FF);
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    display: inline-block; }
-  .intro h3 {
-    font-size: 6rem;
-    padding: 2rem 0rem; }
-  .intro p {
-    padding-top: 1rem;
-    color: #dadada; }
-
 .intro-social {
   margin-top: 4rem; }
   .intro-social img {
@@ -130,9 +106,6 @@ svg {
   color: white;
   padding: 1rem 3rem;
   border-radius: 2rem; }
-
-.intro-text, .intro-images {
-  flex: 1 1 40rem; }
 
 #Ball {
   animation: ball 2.5s ease infinite alternate; }
@@ -226,10 +199,6 @@ footer {
   flex-wrap: wrap;
   margin-bottom: 15rem; }
 
-h3 {
-  font-size: 2rem;
-  padding: 0rem 2rem; }
-
 .travelly, .chris-project {
   flex: 1 1 40rem; }
   .travelly img, .chris-project img {
@@ -277,18 +246,6 @@ h3 {
         color: black; }
 
 @media screen and (max-width: 1520px) {
-  html {
-    font-size: 53%; }
-    html .intro-text h2 {
-      font-size: 5rem; }
-    html .intro-text h3 {
-      font-size: 3.5rem; }
-    html .intro-text p {
-      font-size: 2rem; }
-
-  .intro {
-    min-height: 50vh; }
-
   svg {
     width: 90%; }
 
@@ -314,9 +271,6 @@ h3 {
     margin: 0rem;
     background-color: #154353; } }
 @media screen and (max-width: 850px) {
-  html {
-    font-size: 45%; }
-
   nav {
     width: 90%;
     margin: 2rem;

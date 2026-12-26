@@ -62,6 +62,8 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
 
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.
 
+Each merge also updates the other open pull requests with the new `main` (`.github/workflows/update-pull-requests.yml`). If one conflicts, that run shows a warning and leaves it for you.
+
 The first deploy creates the DNS record for `fickess.starlight-dogfood.me`, and replaces one if it already exists. If `CONTACT_TO`, `UPTIMEROBOT_API_KEY` or `CLOUDFLARE_ANALYTICS_TOKEN` is missing, or an email step fails, the site still deploys and the run shows a warning that says what to fix.
 
 ### Manually

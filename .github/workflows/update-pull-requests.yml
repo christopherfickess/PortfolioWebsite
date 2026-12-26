@@ -1,0 +1,28 @@
+name: Update pull requests
+
+# When main moves, merges it into every open pull request, so each one shows
+# only its own changes. A pull request that conflicts with main is left alone,
+# and the run shows a warning.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # push the merge to the pull request's branch
+  pull-requests: read # list the open pull requests
+  actions: write # start the checks
+
+concurrency:
+  group: update-pull-requests
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Merge main into the open pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/update-pull-requests.sh

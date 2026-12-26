@@ -3,6 +3,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
 import travelAdvisor from "../../assets/img/TravelAdvisor.png";
 import photographyStudio from "../../assets/img/PhotographyStudio.png";
+import website1 from "../../assets/img/Website1.PNG";
+import website2 from "../../assets/img/Website2.PNG";
+import website3 from "../../assets/img/Website3.PNG";
 import { projectLinks } from "../../data/project-links.js";
 
 const caseStudy = [
@@ -26,7 +29,7 @@ const caseStudy = [
 ---
 <BaseLayout
   title="Projects | Christopher Fickess"
-  description="Projects by Chris Fickess: a Kubernetes homelab run like production, a live travel advisor site and a photography studio template."
+  description="Projects by Chris Fickess: a Kubernetes homelab run like production, a 3D design app for woodworking, a live travel advisor site and a photography studio template."
   current="projects"
   pageTitle="Projects"
 >
@@ -34,7 +37,7 @@ const caseStudy = [
     <header class="projects-head">
       <p class="kicker">Projects</p>
       <h2>What I build</h2>
-      <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come two websites I designed and built.</p>
+      <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come CutList, a 3D design app for woodworking, and the websites I designed and built.</p>
     </header>
 
     <article class="featured-project">
@@ -55,6 +58,18 @@ const caseStudy = [
         <li>#terraform</li>
         <li>#tailscale</li>
         <li>#kyverno</li>
+      </ul>
+    </article>
+
+    <article class="featured-project">
+      <span class="featured-label">Side project &middot; in private testing</span>
+      <h3>CutList: from 3D design to finished furniture</h3>
+      <p class="featured-lead">A 3D design app for furniture, cabinets and DIY builds. You push and pull real boards into shape, and it works out the cut list, the shopping list with a cost estimate, and step-by-step build instructions. It runs in the browser on a phone or a computer.</p>
+      <ul class="skills">
+        <li>#typescript</li>
+        <li>#react</li>
+        <li>#threejs</li>
+        <li>#webassembly</li>
       </ul>
     </article>
 
@@ -79,5 +94,39 @@ const caseStudy = [
         </div>
       </a>
     </div>
+
+    <details class="older-projects">
+      <summary>Older projects</summary>
+      <p>The three practice sites I learned web development on.</p>
+      <div class="projects-grid">
+        <a class="project-card" href={projectLinks.website1} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={website1} alt="Website1: Flourish Collective screenshot" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Flourish Collective</h3>
+            <p>Early flexbox practice: course-style landing page, starry hero, green CTA.</p>
+          </div>
+        </a>
+        <a class="project-card" href={projectLinks.website2} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={website2} alt="Website2: Fox Photography screenshot" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Fox Photography</h3>
+            <p>Nature/photo one-pager, fox mascot, plum accent, Formspree contact form.</p>
+          </div>
+        </a>
+        <a class="project-card" href={projectLinks.website3} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={website3} alt="Website3: Travelly screenshot" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Travelly</h3>
+            <p>Travel-agency landing page, animated clouds, sky blue, Poppins + Pattaya.</p>
+          </div>
+        </a>
+      </div>
+    </details>
   </section>
 </BaseLayout>

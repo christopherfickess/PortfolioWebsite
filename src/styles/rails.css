@@ -394,6 +394,7 @@ body {
 .rail-right {
   right: 0;
   width: 46px;
+  padding-bottom: 1rem;
   border-left: 1px solid var(--border);
 }
 
@@ -465,9 +466,10 @@ body {
   stroke: currentColor;
 }
 
-/* LinkedIn / GitHub marks are solid logo paths, not stroke icons */
+/* LinkedIn / GitHub / GitLab marks are solid logo paths, not stroke icons */
 .rail a[title="LinkedIn"] svg,
-.rail a[title="GitHub"] svg {
+.rail a[title="GitHub"] svg,
+.rail a[title="GitLab"] svg {
   fill: currentColor;
   stroke: none;
 }
@@ -1476,6 +1478,10 @@ footer .footer-nav a:hover {
   margin-top: 0.35rem;
 }
 
+.featured-lead + .skills {
+  margin-top: 1.5rem;
+}
+
 .featured-project .skills {
   display: flex;
   flex-wrap: wrap;
@@ -1490,6 +1496,29 @@ footer .footer-nav a:hover {
   background: var(--chip-bg);
   border: 1px solid var(--border);
   color: var(--accent);
+}
+
+.older-projects {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.older-projects summary {
+  font-family: "Frank Ruhl Libre", Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0.9rem 0;
+  cursor: pointer;
+}
+
+.older-projects summary:hover {
+  color: var(--accent);
+}
+
+.older-projects > p {
+  color: var(--text-muted);
+  margin-bottom: 1.3rem;
 }
 
 .section-divider {

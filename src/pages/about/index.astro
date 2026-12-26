@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { bioSections } from "../../data/bio.js";
+---
+<BaseLayout
+  title="About | Christopher Fickess"
+  description="The full story: from finish carpentry and physics to site reliability engineering."
+  current="about"
+  pageTitle="About"
+>
+  <article class="about-page">
+    <header>
+      <p class="kicker">About</p>
+      <h2>My story</h2>
+    </header>
+    {bioSections.map((section) => (
+      <section id={section.id}>
+        <h3>{section.heading}</h3>
+        <p>{section.full}</p>
+      </section>
+    ))}
+    <div class="home-actions">
+      <a class="btn btn-primary" href="/resume/">View resume</a>
+      <a class="btn btn-ghost" href="/contact/">Contact me</a>
+    </div>
+  </article>
+</BaseLayout>

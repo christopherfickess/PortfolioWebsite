@@ -1777,9 +1777,8 @@ footer .footer-nav a:hover {
 }
 
 /* ---------- home page ----------
-   Wide screens: the hero beside the illustration, everything else below.
-   Phones: one column, with the illustration last. The illustration's own
-   sizes are percentages of its column, so it scales as one picture. */
+   Wide screens: the hero beside the photo, everything else below.
+   Phones: one column, with a small photo first. */
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
@@ -1791,10 +1790,14 @@ footer .footer-nav a:hover {
   padding: 3rem 3rem 4rem;
 }
 
-/* Starts right under the top bar, which hides the blob's flat top edge. */
-.home .intro-images {
-  align-self: start;
-  margin-top: -3rem;
+.home-photo {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  justify-self: center;
+  border-radius: 20px;
+  border: 1px solid var(--border);
 }
 
 .home-body {
@@ -2012,9 +2015,10 @@ footer .footer-nav a:hover {
     padding: 2rem 1.25rem;
   }
 
-  .home .intro-images {
-    order: 1;
-    margin-top: 0;
+  .home-photo {
+    max-width: 9rem;
+    justify-self: start;
+    order: -1;
   }
 
   .home-role {

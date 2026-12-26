@@ -2006,6 +2006,22 @@ footer .footer-nav a:hover {
   padding: 4rem 1.25rem 3rem;
 }
 
+.about-page > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.about-photo {
+  display: block;
+  width: 100%;
+  max-width: 15rem;
+  height: auto;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+}
+
 .about-page .kicker {
   font-family: "SFMono-Regular", Consolas, Menlo, monospace;
   font-size: 0.9rem;
@@ -2100,6 +2116,16 @@ footer .footer-nav a:hover {
 
   .home-story {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about-page > header {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .about-photo {
+    max-width: 9rem;
   }
 
   .about-page {

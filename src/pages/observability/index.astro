@@ -25,7 +25,7 @@ import { projectLinks } from "../../data/project-links.js";
 
     <div class="obs-section">
       <h3 class="obs-section-title">Cloudflare Workers</h3>
-      <p class="obs-section-sub">The server code behind two of my sites, measured by Cloudflare. Plain pages are served without it and bots count too, so these are requests, not visitors.</p>
+      <p class="obs-section-sub">The server code behind three of my sites, measured by Cloudflare. Plain pages are served without it and bots count too, so these are requests, not visitors.</p>
       <div class="obs-metric-site">
         <h4 class="obs-metric-site-name">This portfolio</h4>
         <p class="obs-section-sub">Runs the contact form and the live data on this page.</p>
@@ -37,6 +37,13 @@ import { projectLinks } from "../../data/project-links.js";
         <h4 class="obs-metric-site-name"><a href={projectLinks.travelAdvisor} target="_blank" rel="noopener">Gredin Travel Advisor</a></h4>
         <p class="obs-section-sub">Runs only the contact form, so quiet hours are normal.</p>
         <div data-metrics-url="/api/metrics/travel-advisor" data-metrics-site="Gredin Travel Advisor">
+          <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
+        </div>
+      </div>
+      <div class="obs-metric-site">
+        <h4 class="obs-metric-site-name"><a href={projectLinks.photographyStudio} target="_blank" rel="noopener">Fox &amp; Fern Photography</a></h4>
+        <p class="obs-section-sub">Runs the booking requests, client emails and a daily reminder check, so quiet hours are normal.</p>
+        <div data-metrics-url="/api/metrics/photography-studio" data-metrics-site="Fox & Fern Photography">
           <p class="obs-loading">Loading Cloudflare metrics&hellip;</p>
         </div>
       </div>

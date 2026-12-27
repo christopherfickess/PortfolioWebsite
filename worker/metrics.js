@@ -1,8 +1,9 @@
 // GET /api/metrics: the last 24 hours of this site's Worker, for the
-// Observability page. GET /api/metrics/travel-advisor: the same for the travel
-// site, whose Worker is in the same Cloudflare account. The browser calls this instead of Cloudflare, so the
-// token (the CLOUDFLARE_ANALYTICS_TOKEN secret, which can only read analytics)
-// stays on the server, and only the numbers the page shows are sent back.
+// Observability page. The paths below it do the same for my other sites, whose
+// Workers are in the same Cloudflare account. The browser calls this instead of
+// Cloudflare, so the token (the CLOUDFLARE_ANALYTICS_TOKEN secret, which can
+// only read analytics) stays on the server, and only the numbers the page shows
+// are sent back.
 //
 // Cloudflare counts a request here only when it runs the Worker. Pages, images
 // and other plain files are served without it, so this is not a visitor count.
@@ -15,6 +16,7 @@ import { cachedJson, jsonResponse } from "./cached-json.js";
 const WORKERS = new Map([
   ["/api/metrics", "portfoliowebsite"], // must match "name" in wrangler.jsonc
   ["/api/metrics/travel-advisor", "travel-advisor"], // "name" in Travel-Advisor-Web-Design's wrangler.jsonc
+  ["/api/metrics/photography-studio", "photography-studio"], // "name" in Photography-Studio-Website's wrangler.jsonc
 ]);
 const FRESH_FOR_MS = 300000;
 const HOUR_MS = 3600000;

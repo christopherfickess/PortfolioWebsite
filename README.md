@@ -14,7 +14,7 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 | `src/scripts/` | Code that runs in the visitor's browser |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site and the travel site |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site |
 | `wrangler.jsonc` | Cloudflare settings: address, email sender, rate limit |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
 | `tools/setup-cloudflare.mjs` | The setup step of that pipeline |

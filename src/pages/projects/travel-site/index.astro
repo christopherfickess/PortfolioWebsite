@@ -1,0 +1,129 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import homePage from "../../../assets/img/TravelAdvisor.png";
+import securityPage from "../../../assets/img/TravelAdvisorSecurity.png";
+import { projectLinks } from "../../../data/project-links.js";
+
+const facts = [
+  { label: "Hosting bill", value: "$0 a month, on free plans" },
+  { label: "Pull request checks", value: "About 5 minutes" },
+  { label: "Merge to live", value: "About 1 minute" },
+];
+
+const failures = [
+  {
+    part: "The accounts database",
+    result: "Accounts show a clear \"try again later\". The guides are plain files and the contact form doesn't depend on the database, so both keep working.",
+  },
+  {
+    part: "The email provider",
+    result: "Sign-up and sign-in still work. Confirming an address can wait, and backup codes cover a forgotten password.",
+  },
+  {
+    part: "A database change",
+    result: "Changes to the database run before the new code goes out. If one fails, the deploy stops and the live version stays up.",
+  },
+  {
+    part: "A customer's phone",
+    result: "Losing it doesn't have to lock anyone out. One-time backup codes work without the phone, the password or the email address.",
+  },
+];
+---
+<BaseLayout
+  title="Travel site case study | Christopher Fickess"
+  description="Case study: passkeys, two-factor sign-in and a database on a travel site with no hosting bill, and what happens when each part fails."
+  current="projects"
+  pageTitle="Projects"
+>
+  <article class="case-page">
+    <header>
+      <p class="kicker">Case study</p>
+      <h2>Real sign-in security on a $0 hosting bill</h2>
+      <p class="case-lead">Gredin Travel Advisor is a live demo site for a made-up travel business. Visitors can create an account with a passkey or a password, add two-factor sign-in, and save trips across devices. This is how it runs, how it fails, and what broke along the way.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">Visit the site</a>
+        <a class="btn btn-ghost" href={projectLinks.travelAdvisorCode} target="_blank" rel="noopener">Read the code</a>
+      </div>
+    </header>
+
+    <dl class="case-facts">
+      {facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <figure>
+      <Image src={homePage} alt="Gredin Travel Advisor home page: a beach photo, the headline Trips planned by a person who has been there, and a sample plan for London and Paris" width={1440} quality={75} format="webp" loading="eager" />
+    </figure>
+
+    <section>
+      <h3>The constraint</h3>
+      <p>The site had to feel like a real business, accounts included, without adding a monthly bill. The only thing it needs that isn't free is a domain, and I already had one. The business is invented and the accounts are for demonstration, but the sign-in is built the way I'd want it for real customers.</p>
+      <p>Free plans have hard limits, so the design question was the same one I ask at work: what happens when a part runs out or goes down?</p>
+    </section>
+
+    <section>
+      <h3>How it fits together</h3>
+      <p>Every page is a plain file served from Cloudflare's network. Only the contact form and the accounts run code, in one small Cloudflare Worker. Accounts live in D1, Cloudflare's SQL database, and account emails go out through Resend. There are no servers to patch.</p>
+    </section>
+
+    <section>
+      <h3>When something fails</h3>
+      <dl class="case-failures">
+        {failures.map((failure) => (
+          <div>
+            <dt>{failure.part}</dt>
+            <dd>{failure.result}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h3>The hardest limit: 10 milliseconds</h3>
+      <p>A good password hash is slow on purpose, so stolen data is expensive to guess from. This one takes about a quarter of a second. The free plan gives each request 10 milliseconds of processor time.</p>
+      <p>Weakening the hash would have fit the limit and defeated the point. Instead, that one job moved to a Durable Object, a separate piece of Cloudflare's platform that allows far more time and is also free. It hashes, answers and stores nothing.</p>
+    </section>
+
+    <section>
+      <h3>How accounts are protected</h3>
+      <ul>
+        <li><strong>Passkeys or passwords.</strong> With a passkey, the site only ever holds the public half of the key, so there is no password to steal.</li>
+        <li><strong>Two-factor sign-in.</strong> An authenticator app can be added on top of either one.</li>
+        <li><strong>Hashes, not originals.</strong> Passwords, sessions, backup codes and reset links are stored as hashes, never as they were typed or sent.</li>
+        <li><strong>A second look at big changes.</strong> Changing how an account is signed in to asks for proof again, and an email goes to the owner's confirmed address.</li>
+        <li><strong>The owner stays in control.</strong> Customers can see their signed-in devices, sign them out, download their data or delete the account.</li>
+      </ul>
+      <figure>
+        <Image src={securityPage} alt="Security settings page with cards for the password, passkeys, signed-in devices, authenticator app, backup codes and account data" width={1440} quality={80} format="webp" loading="lazy" />
+        <figcaption>The security settings, with a test account.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h3>How changes ship</h3>
+      <p>Every change is a pull request. The checks start the site with a database of its own and use it in a browser: sign up, sign in with a simulated fingerprint reader, get back in with a backup code, delete the account. They also test accessibility, color contrast, broken links, page speed and known vulnerabilities in dependencies.</p>
+      <p>Merging to main updates the database, deploys the site and checks that it answers. After that, an outside monitor watches it, and its uptime and error rate are live on my <a href="/observability/">Observability page</a>.</p>
+    </section>
+
+    <section>
+      <h3>What broke</h3>
+      <p><strong>The contact form said thanks and sent nothing.</strong> Some browsers were autofilling a field meant to catch spam bots, so genuine messages were dropped as spam. The page looked healthy the whole time. The fix came with a test that stops it from coming back, and the lesson was to check the email provider's delivery log, not the success message.</p>
+      <p><strong>Profile photos failed on a real phone.</strong> The tests passed, but my phone saves photos as HEIC, a format Chrome can't open. The site now converts them in the browser, and the tests now include HEIC files.</p>
+    </section>
+
+    <section>
+      <h3>Before real customers</h3>
+      <p>I'd move it to its own domain first. A passkey only works on the web address it was made for, so moving later would make every customer set theirs up again. Then I'd pay for plans with more headroom, and practice restoring the database before anyone depended on it.</p>
+    </section>
+
+    <div class="home-actions">
+      <a class="btn btn-primary" href="/contact/">Contact me</a>
+      <a class="btn btn-ghost" href="/projects/">All projects</a>
+    </div>
+  </article>
+</BaseLayout>

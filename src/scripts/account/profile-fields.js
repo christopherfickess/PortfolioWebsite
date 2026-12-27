@@ -1,0 +1,16 @@
+import { html } from "./core.js";
+
+// The email address and optional details, for the sign-up form and the account page.
+export const emailField = (email = "") =>
+  html`<label class="field"><span>Email</span><input name="email" type="email" value="${email}" required maxlength="254" autocomplete="email" /></label>`;
+
+export const optionalFields = ({ fullName = "", phone = "", city = "" } = {}) => html`
+  <fieldset class="account-optional">
+    <legend>About you <span>(all optional)</span></legend>
+    <label class="field"><span>Full name</span><input name="fullName" value="${fullName}" maxlength="100" autocomplete="name" /></label>
+    <label class="field"><span>Phone</span><input name="phone" type="tel" value="${phone}" maxlength="25" pattern="\\+?[0-9 \\(\\)\\.\\-]{7,24}" title="Use digits, like +1 555 010 0199, or leave it empty." autocomplete="tel" /></label>
+    <label class="field"><span>Home city</span><input name="city" value="${city}" maxlength="100" autocomplete="address-level2" /></label>
+  </fieldset>
+`;
+
+export const typedProfile = ({ email, fullName, phone, city }) => ({ email: email.value, fullName: fullName.value, phone: phone.value, city: city.value });

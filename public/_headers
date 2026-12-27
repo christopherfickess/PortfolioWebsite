@@ -14,3 +14,9 @@
 
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The account page also shows Cloudflare's bot check, and opens the profile photo a visitor picks (blob:).
+# The rest is the same as for every page.
+/account/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com https://gitlab.com https://github-contributions-api.jogruber.de; frame-src https://challenges.cloudflare.com; object-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'

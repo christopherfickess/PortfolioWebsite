@@ -1,0 +1,9 @@
+---
+// A "Save" button that keeps a project in the visitor's account.
+import { savableProjects } from "../data/savable-projects.js";
+const { project } = Astro.props;
+---
+<div class="save-project">
+  <button type="button" class="btn btn-ghost btn-small" data-save-project={project} aria-label={`Save ${savableProjects[project].title} to your account`}>Save</button>
+  <span role="status"></span>
+</div>

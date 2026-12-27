@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/account.css";
+---
+<BaseLayout title="Your account | Christopher Fickess" description="Sign in, or create a demo account." pageTitle="Account" hidden>
+  <section class="account">
+    <p class="portal-demo"><strong>Demo accounts only.</strong> Use a password you use nowhere else, and never enter card numbers. <a href="/privacy/">What I keep</a></p>
+    <h2 class="account-title">Your account</h2>
+    <pf-account></pf-account>
+    <noscript><p>Accounts need JavaScript.</p></noscript>
+  </section>
+  <script>
+    import "../../scripts/account/account.js";
+  </script>
+</BaseLayout>

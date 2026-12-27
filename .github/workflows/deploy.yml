@@ -9,6 +9,7 @@ name: Deploy
 #   CONTACT_TO            the inbox that receives contact form messages
 #   UPTIMEROBOT_API_KEY   the key for the uptime cards
 #   CLOUDFLARE_ANALYTICS_TOKEN  a second token, read-only, for the Cloudflare numbers
+#   RESEND_API_KEY        sends the account emails (optional)
 #   RESUME_TOKEN          reads the resume PDF from the private resume repository
 on:
   pull_request:
@@ -31,6 +32,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Signs up, signs in and changes settings in a real browser, against a throwaway local database.
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run accounts
 
   deploy:
     needs: check
@@ -66,19 +70,28 @@ jobs:
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           UPTIMEROBOT_API_KEY: ${{ secrets.UPTIMEROBOT_API_KEY }}
           CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: node tools/setup-cloudflare.mjs
+
+      # Adds what is new in migrations/. If that fails, nothing is deployed.
+      - name: Update the database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler d1 migrations apply DB --remote
 
       # Also creates the site's DNS record and HTTPS certificate, and copies
       # the site's secrets from GitHub to Cloudflare. The setup step above provides
-      # CLOUDFLARE_ACCOUNT_ID, which the site needs to look up its own numbers.
+      # CLOUDFLARE_ACCOUNT_ID, which the site needs to look up its own numbers,
+      # and the bot check's two keys.
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CONTACT_TO: ${{ secrets.CONTACT_TO }}
           UPTIMEROBOT_API_KEY: ${{ secrets.UPTIMEROBOT_API_KEY }}
           CLOUDFLARE_ANALYTICS_TOKEN: ${{ secrets.CLOUDFLARE_ANALYTICS_TOKEN }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
-          jq -n 'env | {CONTACT_TO, UPTIMEROBOT_API_KEY, CLOUDFLARE_ANALYTICS_TOKEN, CLOUDFLARE_ACCOUNT_ID} | with_entries(select(.value != ""))' > "$RUNNER_TEMP/secrets.json"
+          jq -n 'env | {CONTACT_TO, UPTIMEROBOT_API_KEY, CLOUDFLARE_ANALYTICS_TOKEN, CLOUDFLARE_ACCOUNT_ID, RESEND_API_KEY, TURNSTILE_SITE_KEY, TURNSTILE_SECRET} | with_entries(select(.value != null and .value != ""))' > "$RUNNER_TEMP/secrets.json"
           npx wrangler deploy --secrets-file "$RUNNER_TEMP/secrets.json"
 
       # A 403 counts as an answer: the site is up, but Cloudflare can refuse

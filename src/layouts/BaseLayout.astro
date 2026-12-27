@@ -12,6 +12,7 @@ const {
   description = "Chris Fickess | Senior Site Reliability Engineer",
   current,
   pageTitle,
+  hidden = false, // true keeps a page out of search engines and the sitemap
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is set in astro.config.mjs
@@ -22,7 +23,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content={hidden ? "noindex" : "index, follow"} />
     <link rel="icon" href="/icon/octopus-favicon.png" />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
@@ -44,6 +45,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is
     <Footer />
     <script>
       import "../scripts/site.js";
+      import "../scripts/account/header.js";
     </script>
   </body>
 </html>

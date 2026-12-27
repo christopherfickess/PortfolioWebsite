@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout title="Privacy | Christopher Fickess" description="What this site keeps about you, and how to have it deleted." pageTitle="Privacy">
+  <article class="about-page privacy-page">
+    <header>
+      <div>
+        <p class="kicker">Privacy</p>
+        <h2>What this site keeps</h2>
+      </div>
+    </header>
+    <section>
+      <h3>Without an account</h3>
+      <p>The site sets no cookies and has no ads or trackers. Your theme, color and menu choices are stored only in your own browser. A message you send with the contact form goes to my inbox by email, and the site keeps no copy.</p>
+      <p>The activity calendar on the Observability page loads its numbers from GitHub, GitLab and a public service that counts GitHub contributions, so those see your network address, like any site you visit.</p>
+    </section>
+    <section id="accounts">
+      <h3>Demo accounts</h3>
+      <p>An account is optional, and is for trying the site out. It asks for a username and an email address. Your full name, phone number and home city are optional. I only email you about the account: to confirm the address, to reset your password, and to warn you about sign-ins and changes. Those emails are sent through Resend. Please never enter card numbers.</p>
+      <p>The account also holds a scrambled copy of your password that can't be turned back, the public half of each passkey, a small profile photo if you add one, scrambled copies of your backup codes, the secret for your authenticator app if you turn one on, the browser and time of each sign-in, the projects and notes you save, and the messages you send me while signed in. Your fingerprint or face stays on your device and is never sent to the site.</p>
+      <p>Creating an account runs Cloudflare's Turnstile, which looks at your browser to tell people from bots. To stop abuse the site also keeps a scrambled copy of your network address for about a day.</p>
+      <p>Signing in sets one cookie that keeps you signed in for up to 30 days, one that recognises this browser for up to a year, so you can be warned about a new one, and one that lasts a few minutes while your sign-in is checked. Your browser also stores a note that you are signed in, which shows your photo at the top of the page.</p>
+    </section>
+    <section>
+      <h3>Having it deleted</h3>
+      <p>The <a href="/account/security/">security settings</a> have a button to download your data and one to delete the account at once. The database can be put back to an earlier moment for up to 30 days, so a deleted record can remain there that long. Emails you sent me stay in my inbox, so <a href="/contact/">ask me</a> if you want those deleted too.</p>
+    </section>
+  </article>
+</BaseLayout>

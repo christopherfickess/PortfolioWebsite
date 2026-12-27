@@ -3,6 +3,7 @@
   "name": "portfoliowebsite", // also in worker/metrics.js
   "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"], // node:crypto and Buffer, for the accounts
 
   // Cloudflare creates the DNS record and certificate for this address.
   "routes": [{ "pattern": "fickess.starlight-dogfood.me", "custom_domain": true }],
@@ -20,10 +21,26 @@
   // Contact form. The sender's domain must be set up in Email Sending (see README.md).
   "send_email": [{ "name": "CONTACT_EMAIL", "allowed_sender_addresses": ["portfolio@starlight-dogfood.me"] }],
   "vars": {
-    "CONTACT_FROM": "portfolio@starlight-dogfood.me"
+    "CONTACT_FROM": "portfolio@starlight-dogfood.me",
+    // Account emails go through Resend, because Cloudflare's free plan can only email confirmed inboxes.
+    // The sender's domain has to be verified there.
+    "ACCOUNT_FROM": "account@fickess.starlight-dogfood.me",
+    "RESEND_URL": "https://api.resend.com/emails",
+    "TURNSTILE_URL": "https://challenges.cloudflare.com/turnstile/v0/siteverify"
   },
-  // At most 5 messages a minute from one visitor.
-  "ratelimits": [{ "name": "CONTACT_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
+  // Per visitor and minute: 5 messages, 30 account requests. The ids are unique in the Cloudflare account.
+  "ratelimits": [
+    { "name": "CONTACT_RATE_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "ACCOUNT_RATE_LIMIT", "namespace_id": "1007", "simple": { "limit": 30, "period": 60 } }
+  ],
+
+  // Visitor accounts (worker/account/), in Cloudflare's free database. It is found by its name.
+  // tools/setup-cloudflare.mjs creates it, and the pipeline applies the files in migrations/.
+  "d1_databases": [{ "binding": "DB", "database_name": "portfoliowebsite", "migrations_dir": "migrations" }],
+
+  // Hashes passwords (worker/account/hasher.js). It stores nothing, and the free plan includes it.
+  "durable_objects": { "bindings": [{ "name": "PASSWORD_HASHER", "class_name": "PasswordHasher" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PasswordHasher"] }],
 
   "observability": { "enabled": true }
 
@@ -32,4 +49,6 @@
   //   UPTIMEROBOT_API_KEY  the key for the uptime cards
   //   CLOUDFLARE_ANALYTICS_TOKEN  a read-only token for the Cloudflare numbers
   //   CLOUDFLARE_ACCOUNT_ID       the account those numbers are in (the pipeline fills it in)
+  //   RESEND_API_KEY       sends the account emails
+  //   TURNSTILE_SITE_KEY, TURNSTILE_SECRET  the bot check for sign-up (the pipeline makes them)
 }

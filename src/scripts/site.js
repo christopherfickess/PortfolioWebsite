@@ -171,6 +171,9 @@
     });
     overlay.addEventListener("click", closeDrawer);
     if (drawerClose) drawerClose.addEventListener("click", closeDrawer);
+    // On the account page, "Sign in", "Sign up" and "Sign out" change the page behind the drawer without leaving it.
+    drawer.addEventListener("click", function (e) { if (e.target.closest("a")) closeDrawer(); });
+    window.addEventListener("hashchange", closeDrawer);
     if (displayOpen) displayOpen.addEventListener("click", function () { setDisplayPanel(true, true); });
     if (displayBack) displayBack.addEventListener("click", function () { setDisplayPanel(false, true); });
     // Escape steps back one level: sub-panel -> main menu -> closed.

@@ -40,7 +40,7 @@ export class AdminPage extends AccountView {
   // Shows a view with the menu above it.
   showTab(tab, view, options) {
     this.unsaved = false;
-    const waiting = { messages: this.data.messages.filter(({ status }) => status === "new").length };
+    const waiting = { messages: this.data.messages.filter(({ status, waiting }) => status === "new" || waiting).length };
     this.show(html`
       <nav class="admin-tabs" aria-label="Admin">
         ${TABS.map(([name, label]) => html`<a href="#${name}"${name === tab ? html` aria-current="page"` : ""}>${icon(name)}<span>${label}</span>${waiting[name] ? html`<span class="admin-count">${waiting[name]}<span class="visually-hidden"> new</span></span>` : ""}</a>`)}

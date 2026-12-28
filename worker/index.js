@@ -3,6 +3,7 @@
 import { handleAccount } from "./account/index.js";
 import { adminPage } from "./admin/access.js";
 import { handleContact } from "./contact.js";
+import { receiveAnswer } from "./conversation/index.js";
 import { handleMetrics } from "./metrics.js";
 import { notFound } from "./not-found.js";
 import { handleUptime } from "./uptime.js";
@@ -19,5 +20,10 @@ export default {
     if (pathname === "/api/metrics" || pathname.startsWith("/api/metrics/")) return handleMetrics(request, env, context);
     if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminPage(request, env);
     return notFound();
+  },
+
+  // An email to REPLY_ADDRESS (wrangler.jsonc): a visitor answered.
+  async email(message, env) {
+    await receiveAnswer(message, env);
   },
 };

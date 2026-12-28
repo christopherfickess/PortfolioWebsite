@@ -26,6 +26,8 @@
     // Account emails go through Resend, because Cloudflare's free plan can only email confirmed inboxes.
     // The sender's domain has to be verified there. My other sites share it, because the free plan allows three.
     "ACCOUNT_FROM": "portfolio@mail.starlight-dogfood.me",
+    // Where visitors' answers go. tools/setup-replies.mjs has Cloudflare hand them to this Worker (worker/conversation/).
+    "REPLY_ADDRESS": "portfolio-reply@starlight-dogfood.me",
     "RESEND_URL": "https://api.resend.com/emails",
     "TURNSTILE_URL": "https://challenges.cloudflare.com/turnstile/v0/siteverify"
   },
@@ -51,5 +53,6 @@
   //   CLOUDFLARE_ANALYTICS_TOKEN  a read-only token for the Cloudflare numbers
   //   CLOUDFLARE_ACCOUNT_ID       the account those numbers are in (the pipeline fills it in)
   //   RESEND_API_KEY       sends the account emails
+  //   REPLIES_ON           set once answers can arrive, by tools/setup-replies.mjs
   //   TURNSTILE_SITE_KEY, TURNSTILE_SECRET  the bot check for sign-up (the pipeline makes them)
 }

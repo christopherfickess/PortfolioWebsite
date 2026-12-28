@@ -5,7 +5,7 @@ import { dayOf } from "./admin-data.js";
 import { emptyState, filterBar, icon, watchList } from "./parts.js";
 
 const DONE = {
-  "message-new": "Marked as new: the message from", "message-later": "Marked to follow up: the message from", "message-answered": "Marked as answered: the message from", "message-deleted": "Deleted a message",
+  "message-new": "Marked as new: the message from", "message-later": "Marked to follow up: the message from", "message-answered": "Marked as answered: the message from", "message-replied": "Replied to", "message-deleted": "Deleted a message",
   "account-deleted": "Deleted an account", "signups-paused": "Paused new accounts", "signups-opened": "Opened sign-up again",
   "reply-saved": "Saved a reply", "reply-deleted": "Deleted a saved reply", "list-downloaded": "Downloaded a spreadsheet",
   "admin-added": "An admin was added on GitHub", "admin-removed": "An admin was removed on GitHub",

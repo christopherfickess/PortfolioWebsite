@@ -1,4 +1,5 @@
 // The security settings: what can get into the account, and the visitor's own data.
+import { messagesFrom } from "../admin/messages.js";
 import { authenticatorIsOn, confirmAuthenticator, removeAuthenticator, startAuthenticator } from "./authenticator.js";
 import { later, sendAlert } from "./emails.js";
 import { ApiError, clearCookie, json, tidyText } from "./http.js";
@@ -154,16 +155,20 @@ export async function downloadData(request, env) {
     authenticatorApp: access.authenticatorOn,
     savedProjects: savedProjects.map(({ project, notes, createdAt }) => ({ project, notes, saved: asDate(createdAt) })),
     pastMessages: messages.map(({ message, createdAt }) => ({ message, sent: asDate(createdAt) })),
+    messagesIReceived: (await messagesFrom(env, session.user_id)).map(({ createdAt, ...rest }) => ({ ...rest, sent: asDate(createdAt) })),
   });
 }
 
 // Everything else that belongs to the user goes with it (ON DELETE CASCADE).
+export const removeUser = (env, userId) =>
+  env.DB.batch([
+    env.DB.prepare("DELETE FROM challenges WHERE user_id = ?").bind(userId),
+    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  ]);
+
 export async function deleteAccount(request, env) {
   const session = await requireFreshSession(request, env);
   const cookie = await endSession(request, env);
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM challenges WHERE user_id = ?").bind(session.user_id),
-    env.DB.prepare("DELETE FROM users WHERE id = ?").bind(session.user_id),
-  ]);
+  await removeUser(env, session.user_id);
   return json({ ok: true }, { cookies: [cookie] });
 }

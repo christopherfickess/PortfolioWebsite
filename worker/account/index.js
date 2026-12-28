@@ -1,4 +1,7 @@
 // /api/account: the demo customer accounts. Reading is GET, everything else is POST.
+import { isAdmin } from "../admin/access.js";
+import { ADMIN_ROUTES } from "../admin/index.js";
+import { refuseWhilePaused, signUpsPaused } from "../admin/sign-ups.js";
 import { authenticatorIsOn, checkAuthenticator } from "./authenticator.js";
 import { botCheckKey, requirePerson } from "./bot-check.js";
 import { emailIsOn, findResetLink, later, sendAlert, sendPin, sendReset } from "./emails.js";
@@ -14,14 +17,15 @@ import { endSession, findSession, recogniseDevice, requireFreshSession, startSes
 
 async function overview(request, env) {
   const session = await findSession(request, env);
-  if (!session) return json({ signedIn: false, botCheck: botCheckKey(env) });
+  if (!session) return json({ signedIn: false, botCheck: botCheckKey(env), ...((await signUpsPaused(env).catch(() => false)) && { paused: true }) });
   const counts = await env.DB.prepare("SELECT (SELECT COUNT(*) FROM passkeys WHERE user_id = ?1) AS passkeys, (SELECT COUNT(*) FROM recovery_codes WHERE user_id = ?1 AND used_at IS NULL) AS codes, (SELECT version FROM photos WHERE user_id = ?1) AS photo, EXISTS (SELECT 1 FROM passwords WHERE user_id = ?1) AS password")
     .bind(session.user_id)
     .first();
-  return json({ signedIn: true, emailOn: emailIsOn(env), name: session.user_name, createdAt: session.user_created_at, photo: counts.photo, hasPassword: Boolean(counts.password), passkeys: counts.passkeys, recoveryCodesLeft: counts.codes, profile: await readProfile(env, session.user_id), ...(await listSaved(env, session.user_id)) });
+  return json({ signedIn: true, emailOn: emailIsOn(env), name: session.user_name, createdAt: session.user_created_at, photo: counts.photo, hasPassword: Boolean(counts.password), passkeys: counts.passkeys, recoveryCodesLeft: counts.codes, profile: await readProfile(env, session.user_id), ...(await listSaved(env, session.user_id)), ...((await isAdmin(env, session.user_id)) && { admin: true }) });
 }
 
 async function signUpOptions(request, env, body) {
+  await refuseWhilePaused(env);
   const name = checkUsername(body.username);
   checkProfile(body); // So a mistake shows before the device makes a passkey.
   await refuseTakenUsername(env, name);
@@ -45,6 +49,7 @@ async function enter(request, env, ctx, userId) {
 
 // The account is only created once its passkey works, so nothing is left behind by a sign-up that was given up.
 async function signUp(request, env, body, ctx) {
+  await refuseWhilePaused(env);
   const profile = checkProfile(body);
   const { user, insert } = await acceptNewPasskey(request, env, "sign-up", body.passkey);
   const { codes, inserts } = await newRecoveryCodes(env, user.id);
@@ -53,6 +58,7 @@ async function signUp(request, env, body, ctx) {
 }
 
 async function signUpWithPassword(request, env, body, ctx) {
+  await refuseWhilePaused(env);
   const user = { id: newUserId(), name: checkUsername(body.username) };
   const profile = checkProfile(body);
   await refuseTakenUsername(env, user.name);
@@ -176,6 +182,7 @@ const ROUTES = {
   "POST /api/account/saved/remove": removeSaved,
   "POST /api/account/messages/remove": removeMessage,
   "POST /api/account/delete": settings.deleteAccount,
+  ...ADMIN_ROUTES,
 };
 
 // These read the request themselves, because it isn't JSON.

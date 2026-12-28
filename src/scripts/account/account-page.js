@@ -49,6 +49,7 @@ export class AccountPage extends AccountView {
     const account = await callAccount();
     this.signedOut = !account.signedIn;
     this.botCheckKey = account.botCheck;
+    this.paused = account.paused;
     setAccountHint(account.signedIn ? { photo: account.photo } : null);
     if (account.signedIn) {
       // Drop #sign-in from the address, or signing out would open that form again.
@@ -140,6 +141,7 @@ export class AccountPage extends AccountView {
   }
 
   showSignUp() {
+    if (this.paused) return this.showPaused();
     this.show(html`
       <section class="portal-panel account-form" aria-labelledby="sign-up-title">
         <h2 id="sign-up-title" tabindex="-1">Create account</h2>
@@ -180,6 +182,17 @@ export class AccountPage extends AccountView {
       finish(await callAccount("/sign-up", { passkey, ...profile }));
     };
     this.onClick("passkey", passkeySignUp, form);
+  }
+
+  // An admin can pause new accounts (worker/admin/sign-ups.js).
+  showPaused() {
+    this.show(html`
+      <section class="portal-panel account-form" aria-labelledby="paused-title">
+        <h2 id="paused-title" tabindex="-1">New accounts are paused</h2>
+        <p>You can't create an account right now. The rest of the site works without one, and you can still <a href="/contact/">send me a message</a>.</p>
+      </section>
+      <p class="account-next">Already have an account? <a href="#sign-in">Sign in</a></p>
+    `);
   }
 
   checkPasskeys() {
@@ -393,6 +406,7 @@ export class AccountPage extends AccountView {
         </div>
         <p class="account-hint">Only you see your photo.</p>
         <div class="account-actions account-main-actions">
+          ${account.admin ? html`<a class="btn btn-primary btn-small" href="/admin/">Admin page</a>` : ""}
           <a class="btn btn-primary btn-small" href="/account/security/">Security settings</a>
           <button class="btn btn-small btn-ghost" type="button" data-action="sign-out">Sign out</button>
         </div>
@@ -423,7 +437,7 @@ export class AccountPage extends AccountView {
       this.onClick(`remove-message-${index}`, async () => {
         await callAccount("/messages/remove", { id });
         await this.load();
-        this.say("Removed from your account. The email itself is still in my inbox. The privacy page says how to have it deleted.");
+        this.say("Removed from your account. I still have the message I received. The privacy page says how to have it deleted.");
       })
     );
     this.onSubmit("profile", async (fields) => {

@@ -8,14 +8,14 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact, Account, Privacy |
+| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact, Account, Privacy, Admin |
 | `src/components/`, `src/layouts/` | The parts shared by every page, such as the menus and footer |
 | `src/data/project-links.js` | Where the Projects page links go |
 | `src/data/savable-projects.js` | The projects visitors can save to their account |
-| `src/scripts/` | Code that runs in the visitor's browser. `account/` is for the accounts |
+| `src/scripts/` | Code that runs in the visitor's browser. `account/` is for the accounts, `admin/` for the admin page |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site. `account/` runs the visitor accounts |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site. `account/` runs the visitor accounts, and `admin/` the admin page |
 | `migrations/` | The tables of the accounts' database |
 | `wrangler.jsonc` | Cloudflare settings: address, email senders, rate limits, database |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
@@ -31,6 +31,7 @@ npm run dev       # pages only, reloads as you edit
 npm run preview   # the full site with the contact form and live data
 npm test          # tests for the server code
 npm run accounts  # tests the accounts in a real browser (npm run build first)
+npm run admin     # the same for the admin page (not at the same time as the accounts)
 ```
 
 `npm run preview` doesn't send real email unless `RESEND_API_KEY` is set. To fill in the secrets there, put `CONTACT_TO=...` and `UPTIMEROBOT_API_KEY=...` in a file named `.dev.vars` (git ignores it).
@@ -111,6 +112,26 @@ here. Users are separate: an account on one site doesn't work on the others.
 - **Changing the tables:** add a new file to `migrations/`. Never edit one that has been deployed.
 - **HEIC photos** are converted in the browser by `libheif-js` (LGPL-3.0), which the build copies
   to `public/vendor/` with its licence.
+
+## Admin page
+
+`/admin/` is for the people who run the site. It works like the travel site's admin page, but its admins are
+separate: an admin there is nobody special here.
+
+- **Who sees it.** Only admins. Everyone else gets the same "Not found" as for any address that doesn't exist, and the
+  account page shows an **Admin page** button to admins only.
+- **Adding or removing an admin.** Create a normal account on the site first. Then open the
+  [Admins workflow](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/admins.yml), choose **Run workflow**, and
+  type the username. Only people who can change this repository can run it, and nothing on the site itself can
+  make an admin. The log is public, so it never shows the username.
+- **Two steps.** An admin with a password also has to turn on the authenticator app. An admin who only
+  uses passkeys is fine as is.
+- **Messages** from the contact form are kept for 12 months (`KEEP_FOR` in `worker/admin/messages.js`, and the
+  privacy page). The email is still sent as before. **Reply by email** opens your own mail program.
+- **Accounts** lists who signed up. It leaves out notes, phone numbers and home cities, and the privacy page says
+  so. An admin can delete an account, or pause new ones for everybody.
+- **Replies** are texts to start an answer from. `{name}` becomes the visitor's first name.
+- **Activity** lists what admins changed, for 12 months. It stores ids and no visitor names.
 
 ## Watch another site
 

@@ -1,0 +1,15 @@
+---
+// Only admins are sent this page (worker/admin/access.js).
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import "../../styles/account.css";
+import "../../styles/admin.css";
+---
+<BaseLayout title="Admin | Christopher Fickess" description="For the people who run the site." pageTitle="Admin" hidden>
+  <section class="account">
+    <pf-admin></pf-admin>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+  </section>
+  <script>
+    import "../../scripts/admin/admin.js";
+  </script>
+</BaseLayout>

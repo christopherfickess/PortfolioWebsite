@@ -1,0 +1,81 @@
+/* The admin page, on top of account.css. */
+pf-admin { display: block; min-height: 70vh; }
+.account h3 { font-size: 1.25rem; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+.account h4 { font-size: 1.05rem; line-height: 1.4; color: var(--text); }
+/* The top bar stays in view, so what gets the focus stops below it, and the title also below the menu. */
+.account .admin-title { font-size: 2.2rem; scroll-margin-top: 14rem; }
+.account .admin-title + .account-hint { max-width: 44rem; margin-top: 0.5rem; }
+.admin-icon { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.field select { width: 100%; min-height: 3rem; padding: 0.6rem 0.8rem; border: 1px solid var(--text-muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.field select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+
+/* The accent color alone is too faint for text on some themes' panels. */
+pf-admin :is(p, li) a:not(.btn, .admin-tiles a) { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+/* the menu */
+.admin-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem; width: 100%; margin: 0 0 2rem; padding: 0.4rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-soft); }
+.admin-tabs a { position: relative; display: grid; justify-items: center; gap: 0.25rem; padding: 0.6rem 0.1rem; border-radius: 10px; font-size: 0.95rem; font-weight: 600; text-align: center; color: var(--text); }
+.admin-tabs a:hover { background: var(--chip-bg); }
+.admin-tabs a[aria-current="page"] { background: var(--accent); color: var(--on-accent, #fff); }
+.admin-count { padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--text); color: var(--bg); font: 600 0.8rem "Montserrat", sans-serif; }
+.admin-tabs .admin-count { position: absolute; top: 0.2rem; left: calc(50% + 0.5rem); }
+@media (max-width: 640px) { .admin-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* numbers and groups */
+.admin-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+.admin-tiles a { display: grid; align-content: start; height: 100%; padding: 0.9rem 1.1rem; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-soft); color: var(--text-muted); font-size: 0.95rem; }
+.admin-tiles a:hover { border-color: var(--accent); }
+.admin-tiles strong { color: var(--text); font-size: 2rem; line-height: 1.2; }
+.admin-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; gap: 1.25rem; }
+.admin-groups .portal-panel { margin-top: 0; }
+.admin-groups .portal-panel > p { margin-top: 0.75rem; }
+.admin-links li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.7rem 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+.admin-links li:first-child { border-top: 0; }
+.admin-links a { font-weight: 600; }
+.admin-links span, .admin-links p, .admin-bars span + span, .admin-steps p, .admin-calm p { color: var(--text-muted); font-size: 0.95rem; }
+.admin-links .admin-what { color: var(--text); }
+.admin-links p { flex-basis: 100%; }
+.admin-calm { display: flex; align-items: flex-start; gap: 0.9rem; }
+:is(.admin-calm, .admin-empty) > .admin-icon { width: 2.6rem; height: 2.6rem; padding: 0.55rem; border-radius: 999px; background: var(--accent); color: var(--on-accent, #fff); }
+.admin-steps { display: grid; gap: 1rem; margin-top: 1rem; }
+.admin-steps li { display: flex; align-items: flex-start; gap: 0.9rem; }
+.admin-steps a { font-weight: 600; }
+.admin-steps .is-done { color: var(--text-muted); }
+.admin-step-mark { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--accent); border-radius: 999px; }
+.is-done .admin-step-mark { background: var(--accent); color: var(--on-accent, #fff); }
+.admin-step-mark .admin-icon { width: 1rem; height: 1rem; stroke-width: 2.4; }
+.admin-bars { display: grid; gap: 1rem; margin-top: 1rem; }
+.admin-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem 1rem; }
+.admin-bars progress { grid-column: 1 / -1; width: 100%; height: 0.45rem; overflow: hidden; border: 0; border-radius: 999px; background: var(--chip-bg); appearance: none; }
+.admin-bars progress::-webkit-progress-bar { background: var(--chip-bg); }
+.admin-bars progress::-webkit-progress-value { background: var(--accent); }
+.admin-bars progress::-moz-progress-bar { background: var(--accent); }
+
+/* lists */
+.admin-search { max-width: 44rem; margin-top: 1.25rem; }
+.admin-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.25rem; }
+.account .admin-filter { min-height: 44px; padding: 0 1rem; border: 1px solid var(--text-muted); border-radius: 999px; background: none; color: var(--text); font-family: inherit; font-size: 0.95rem; cursor: pointer; }
+.account .admin-filter[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: var(--bg); }
+.admin-list { display: grid; gap: 1.25rem; max-width: 44rem; margin-top: 1.25rem; }
+.admin-list .portal-panel { margin-top: 0; min-width: 0; }
+.admin-card { scroll-margin-top: 6rem; }
+.admin-card:focus { outline: 2px solid var(--accent); outline-offset: 3px; }
+.admin-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.admin-card > :is(.field, .account-actions) { margin-top: 1rem; }
+.admin-status { flex: none; padding: 0.15rem 0.7rem; border: 1px solid var(--text-muted); border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.admin-status.is-new { border-color: var(--accent); background: var(--accent); color: var(--on-accent, #fff); }
+.admin-person { display: flex; align-items: flex-start; gap: 1rem; }
+.admin-person > div { flex: 1; min-width: 0; }
+.admin-badge { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: var(--chip-bg); color: var(--text); font-weight: 600; }
+.admin-wide { margin-top: 1.25rem; }
+.admin-wide > :is(p, .btn, form) { margin-top: 0.75rem; }
+.admin-foot { display: grid; justify-items: start; gap: 0.75rem; margin-top: 1.5rem; }
+.admin-empty { display: grid; justify-items: start; gap: 0.6rem; margin-top: 1.25rem; }
+.admin-starters li { display: grid; justify-items: start; gap: 0.5rem; padding: 1rem 0; border-top: 1px solid var(--border); }
+.admin-starters { margin-top: 1rem; }
+.admin-day { max-width: 44rem; margin-top: 1.5rem; }
+.admin-log li { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.7rem 0; border-top: 1px solid var(--border); }
+.admin-log li:first-child { border-top: 0; }
+.admin-log .admin-icon { color: var(--accent); }
+/* The display rules above would otherwise show what a filter hides. */
+.account :is([data-kind], [data-kind-group])[hidden] { display: none; }

@@ -79,3 +79,19 @@ pf-admin :is(p, li) a:not(.btn, .admin-tiles a) { color: var(--text); text-decor
 .admin-log .admin-icon { color: var(--accent); }
 /* The display rules above would otherwise show what a filter hides. */
 .account :is([data-kind], [data-kind-group])[hidden] { display: none; }
+
+/* the emails under a message */
+.talk { display: grid; list-style: none; padding: 0; gap: 0.75rem; margin-top: 1.25rem; }
+.talk-entry { max-width: 90%; padding: 0.75rem 1rem; border: 1px solid var(--border); border-radius: 12px; overflow-wrap: anywhere; }
+.talk-entry.is-mine { justify-self: end; background: var(--chip-bg); }
+.talk-from { font-size: 0.95rem; font-weight: 600; }
+.talk-from span { margin-left: 0.4rem; font-weight: 400; }
+.talk-text { margin-top: 0.35rem; white-space: pre-line; }
+.talk-files { margin-top: 0.35rem; font-size: 0.95rem; }
+.account .talk-entry details { margin-top: 0.6rem; padding-top: 0; border-top: 0; }
+.account .talk-reply { margin-top: 1.25rem; padding-top: 0; border-top: 0; }
+.account .talk-reply summary { width: fit-content; list-style: none; }
+.account .talk-reply summary::-webkit-details-marker { display: none; }
+.account .talk-reply summary:hover { color: var(--on-accent, #fff); }
+.talk-reply form { display: grid; justify-items: start; gap: 1rem; }
+.talk-reply .field { width: 100%; }

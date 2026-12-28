@@ -1,6 +1,7 @@
 // Contact form messages, kept for the admins to answer.
 import { ApiError, json, now } from "../account/http.js";
 import { findSession } from "../account/sessions.js";
+import { exportConversation, withConversations } from "../conversation/index.js";
 
 const KEEP_FOR = 365 * 24 * 3600; // also in src/pages/privacy/index.astro
 const MOST = 5000;
@@ -26,20 +27,20 @@ export async function keepMessage(request, env, { name, email, message }) {
 export async function listMessages(env) {
   const [, { results }] = await env.DB.batch([
     env.DB.prepare("DELETE FROM inbox WHERE created_at <= ?").bind(now() - KEEP_FOR),
-    env.DB.prepare("SELECT inbox.id, users.name AS account, inbox.name, email, message, status, inbox.created_at AS createdAt FROM inbox LEFT JOIN users ON users.id = user_id ORDER BY status = 'answered', inbox.id DESC LIMIT ?").bind(SHOWN),
+    env.DB.prepare("SELECT inbox.id, users.name AS account, inbox.name, email, message, status, waiting, inbox.created_at AS createdAt FROM inbox LEFT JOIN users ON users.id = user_id ORDER BY waiting DESC, status = 'answered', inbox.id DESC LIMIT ?").bind(SHOWN),
   ]);
-  return results;
+  return withConversations(env, results);
 }
 
 // For the sender's own download of their data.
 export async function messagesFrom(env, userId) {
-  const { results } = await env.DB.prepare("SELECT name, email, message, created_at AS createdAt FROM inbox WHERE user_id = ? ORDER BY id DESC").bind(userId).all();
-  return results;
+  const { results } = await env.DB.prepare("SELECT id, name, email, message, created_at AS createdAt FROM inbox WHERE user_id = ? ORDER BY id DESC").bind(userId).all();
+  return Promise.all(results.map(async ({ id, ...rest }) => ({ ...rest, emails: await exportConversation(env, id) })));
 }
 
 export async function markMessage(request, env, body) {
   if (!STATUSES.includes(body.status)) throw new ApiError(400, "That can't be done with a message.");
-  const { meta } = await env.DB.prepare("UPDATE inbox SET status = ? WHERE id = ?").bind(body.status, Number(body.id) || 0).run();
+  const { meta } = await env.DB.prepare("UPDATE inbox SET status = ?, waiting = 0 WHERE id = ?").bind(body.status, Number(body.id) || 0).run();
   if (!meta.changes) throw new ApiError(404, "That message isn't there any more.");
   return json({ ok: true });
 }

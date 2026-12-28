@@ -15,7 +15,7 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 | `src/scripts/` | Code that runs in the visitor's browser. `account/` is for the accounts, `admin/` for the admin page |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site. `account/` runs the visitor accounts, and `admin/` the admin page |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site. `account/` runs the visitor accounts, and `admin/` the admin page, and `conversation/` the emails sent and received there |
 | `migrations/` | The tables of the accounts' database |
 | `wrangler.jsonc` | Cloudflare settings: address, email senders, rate limits, database |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
@@ -44,7 +44,7 @@ Pick one of the two ways below. The pipeline is the easier one. Both need `starl
 
 The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs four things from you:
 
-1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first six permissions, and add the last three yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
+1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first six permissions, and add the last five yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
 
    | Scope | Permission | Access | Why |
    | --- | --- | --- | --- |
@@ -57,6 +57,8 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
    | Account | **Email Sending** | Edit | Turn on the contact form's sender |
    | Account | **Email Routing Addresses** | Edit | Register your inbox |
    | Account | **Turnstile** | Edit | Create the bot check for sign-up (optional) |
+   | Zone | **Email Routing Rules** | Edit | Bring answers to your replies back to the admin page (optional) |
+   | Zone | **Zone Settings** | Edit | The same (optional) |
 
 2. **Create a second token for the Cloudflare numbers.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20analytics), which fills in its only permission, Account Analytics: Read. It can't change anything, so the site never holds the token from step 1.
 3. **Add these secrets** in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions):
@@ -127,10 +129,21 @@ separate: an admin there is nobody special here.
 - **Two steps.** An admin with a password also has to turn on the authenticator app. An admin who only
   uses passkeys is fine as is.
 - **Messages** from the contact form are kept for 12 months (`KEEP_FOR` in `worker/admin/messages.js`, and the
-  privacy page). The email is still sent as before. **Reply by email** opens your own mail program.
+  privacy page). The email is still sent as before.
+- **Replies from the admin page** go out through Resend and count toward its free 100 emails a day. The visitor's
+  answer goes to `REPLY_ADDRESS` (`wrangler.jsonc`) with a key after a `+` that says which message it is about.
+  Cloudflare's Email Routing hands it to `worker/conversation/`, which keeps it under the message and emails you
+  that it came. Files aren't kept: the original email is forwarded to `CONTACT_TO`, and so is any answer that can't be saved.
+  `worker/conversation/` is the same on the travel site and Fox & Fern, except for `site.js`.
+  - **Set up once:** `tools/setup-replies.mjs` does it after each deploy, with the two optional Zone permissions
+    in the table above. It turns on Email Routing for the domain, which adds MX records to it. To add permissions to a token you have, open
+    [API Tokens](https://dash.cloudflare.com/profile/api-tokens), choose **...** > **Edit**, save, and run the
+    Deploy workflow again. Until then the button opens your own mail program.
+  - **By hand instead:** in Compute > Email Service > Email Routing, turn it on for the domain, turn on subaddressing in its
+    settings, and add a rule that sends `REPLY_ADDRESS` to this site's Worker. Then give the Worker a secret `REPLIES_ON` with the value `yes`.
 - **Accounts** lists who signed up. It leaves out notes, phone numbers and home cities, and the privacy page says
   so. An admin can delete an account, or pause new ones for everybody.
-- **Replies** are texts to start an answer from. `{name}` becomes the visitor's first name.
+- **Saved replies** are texts to start an answer from. `{name}` becomes the visitor's first name.
 - **Activity** lists what admins changed, for 12 months. It stores ids and no visitor names.
 
 ## Watch another site

@@ -8,17 +8,20 @@ import { icon, tiles } from "./parts.js";
 const firstSteps = ({ messages, replies }) => [
   [messages.length, "Get your first message", "Send yourself one with the contact form to see how it looks.", "/contact/"],
   [replies.length, "Add a saved reply", "Ready-made ones are a tap away.", "#replies"],
-  [messages.some(({ status }) => status === "answered"), "Mark a message as answered", "It then moves to the end of the list.", "#messages"],
+  [messages.some(({ status }) => status === "answered"), "Answer a message", "It then moves to the end of the list.", "#messages"],
 ];
 
 const short = (text) => (text.length > 120 ? `${text.slice(0, 120).trimEnd()}\u2026` : text);
-const messageList = (messages) => html`<ul class="admin-links">${messages.map(({ id, name, message, createdAt }) => html`<li><a href="#messages=${id}">${name}</a><span>${ago(createdAt)}</span><p>${short(message) || "(no message)"}</p></li>`)}</ul>`;
+const messageList = (messages) => html`<ul class="admin-links">${messages.map(({ id, name, message, createdAt, waiting, conversation }) => {
+  const latest = waiting ? conversation.findLast(({ fromVisitor }) => fromVisitor) : null;
+  return html`<li><a href="#messages=${id}">${name}</a><span>${latest ? "replied " : ""}${ago((latest ?? { createdAt }).createdAt)}</span><p>${short((latest?.text ?? message) || "(no message)")}</p></li>`;
+})}</ul>`;
 
 export function showOverview(page, options) {
   const { data } = page;
   const { messages, people, counts, popular, paused, latest } = data;
-  const fresh = messages.filter(({ status }) => status === "new");
-  const later = messages.filter(({ status }) => status === "later");
+  const fresh = messages.filter(({ status, waiting }) => status === "new" || waiting);
+  const later = messages.filter(({ status, waiting }) => status === "later" && !waiting);
   const steps = firstSteps(data);
   const saves = popular.reduce((sum, { count }) => sum + count, 0);
   page.showTab("overview", html`

@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
@@ -14,8 +15,18 @@ const folder = mkdtempSync(join(tmpdir(), "admin-"));
 const wrangler = "node_modules/wrangler/bin/wrangler.js";
 const migrated = spawnSync(process.execPath, [wrangler, "d1", "migrations", "apply", "DB", "--local", "--persist-to", folder], { encoding: "utf8" });
 assert.equal(migrated.status, 0, migrated.stderr);
-// Without RESEND_API_KEY there are no PIN emails, so signing up is one step shorter here.
-const server = spawn(process.execPath, [wrangler, "dev", "--port", String(PORT), "--host", `localhost:${PORT}`, "--upstream-protocol", "http", "--persist-to", folder, "--var", "CONTACT_TO:inbox@example.com", "--show-interactive-dev-session=false"], { stdio: "ignore" });
+// Stands in for Resend, which sends the emails to visitors.
+const visitorEmails = [];
+createServer((request, response) => {
+  let body = "";
+  request.on("data", (part) => (body += part)).on("end", () => { visitorEmails.push(JSON.parse(body)); response.setHeader("content-type", "application/json"); response.end('{"id":"1"}'); });
+}).listen(4539);
+const until = async (what, check) => {
+  for (let i = 0; i < 80; i++) { const found = await check(); if (found) return found; await new Promise((r) => setTimeout(r, 250)); }
+  throw new Error(`Waited too long for ${what}`);
+};
+const pinFor = (address) => until(`a PIN for ${address}`, () => visitorEmails.find(({ to, subject }) => to[0] === address && subject.includes("is your PIN"))?.subject.slice(0, 6));
+const server = spawn(process.execPath, [wrangler, "dev", "--port", String(PORT), "--host", `localhost:${PORT}`, "--upstream-protocol", "http", "--persist-to", folder, "--var", "CONTACT_TO:inbox@example.com", "--var", "RESEND_API_KEY:test", "--var", "RESEND_URL:http://localhost:4539/", "--var", "REPLIES_ON:yes", "--show-interactive-dev-session=false"], { stdio: "ignore" });
 process.on("exit", () => { server.kill(); rmSync(folder, { recursive: true, force: true }); });
 for (let i = 0; ; i++) { try { if ((await fetch(`${BASE}/api/account`)).ok) break; } catch {} if (i > 120) throw new Error("wrangler dev did not start"); await new Promise((r) => setTimeout(r, 500)); }
 
@@ -44,6 +55,9 @@ async function person(name) {
   await heading("Save your backup codes");
   await page.check("[data-form=saved] input");
   await page.click("[data-form=saved] button");
+  await page.fill("[name=code]", await pinFor(`${name.toLowerCase()}@example.com`));
+  await page.click("[data-form=email-pin] [type=submit]");
+  await status("address is confirmed");
   await heading(`Hello, ${name}`);
   return { page, heading, status, close: async () => { assert.deepEqual(errors, []); await context.close(); } };
 }
@@ -145,10 +159,9 @@ try {
     const card = page.locator(".admin-card", { hasText: "Pat Lee" });
     assert.match(await card.textContent(), /signed in as Pat/);
     assert.ok(await page.locator(".admin-card", { hasText: "<b>Could you" }).isVisible(), "what visitors write is shown as text");
+    await card.locator(".talk-reply summary").click();
     await card.locator("[data-reply]").selectOption({ label: "Thanks for writing" });
-    const mail = new URL(await card.locator("[data-mail]").getAttribute("href"));
-    assert.equal(decodeURIComponent(mail.pathname), "pat@example.com");
-    assert.match(mail.searchParams.get("body"), /^Hi Pat,/);
+    assert.match(await card.locator("textarea").inputValue(), /^Hi Pat,/);
     await shot(page, "messages");
     await card.locator("text=Follow up later").click();
     await status("Marked to follow up");
@@ -166,14 +179,59 @@ try {
     const download = page.waitForEvent("download");
     await page.click("[data-action=download]");
     assert.match(readFileSync(await (await download).path(), "utf8"), /"Follow up","Pat Lee","pat@example.com","Pat"/);
-    ok("messages can be read, answered with a saved reply, marked, found and downloaded");
+    ok("messages can be read, marked, found and downloaded");
+  }
+  {
+    const { page, status } = chris;
+    await page.goto(`${BASE}/admin/#messages`);
+    const card = page.locator(".admin-card", { hasText: "Pat Lee" });
+    // The reply started above is still there.
+    assert.match(await card.locator("textarea").inputValue(), /^Hi Pat,/);
+    await card.locator("textarea").fill("Hi Pat,\n\nwith a small cluster. <b>Try it</b>.");
+    await page.click(".admin-tabs a[href='#overview']");
+    await status("aren't saved");
+    await page.click(".admin-tabs a[href='#overview']");
+    await page.locator(".account h2", { hasText: "Overview" }).waitFor();
+    await page.click(".admin-tabs a[href='#messages']");
+    assert.match(await card.locator("textarea").inputValue(), /small cluster/);
+    await card.locator(".talk-reply [type=submit]").click();
+    await status("Sent to Pat Lee");
+    const reply = await until("the reply", () => visitorEmails.find(({ subject }) => subject === "Re: Your message to Chris Fickess"));
+    assert.deepEqual(reply.to, ["pat@example.com"]);
+    await card.locator(".talk-entry.is-mine", { hasText: "<b>Try it</b>" }).waitFor();
+    assert.equal(await card.locator("textarea").inputValue(), "");
+
+    // Pat answers from an email program, and Cloudflare hands the email to the Worker.
+    const email = ["From: Pat <pat@example.com>", `To: ${reply.reply_to}`, "Subject: Re: Your message to Chris Fickess", "Message-ID: <1@mail.example>", "Content-Type: text/plain; charset=utf-8", "", "Thanks, that <i>worked</i>!", "", "On Mon, Dec 28, 2026 at 9:15 AM Chris Fickess wrote:", "> with a small cluster"].join("\r\n");
+    const delivered = await fetch(`${BASE}/cdn-cgi/local/email?from=${encodeURIComponent("pat@example.com")}&to=${encodeURIComponent(reply.reply_to)}`, { method: "POST", body: email });
+    assert.ok(delivered.ok, await delivered.text());
+    await page.goto(`${BASE}/admin/`);
+    await page.locator("[aria-labelledby=fresh-title] li", { hasText: "Thanks, that <i>worked</i>!" }).locator("a").click();
+    await card.locator(".admin-status", { hasText: "New reply" }).waitFor();
+    assert.equal(await card.locator(".talk-entry").count(), 2);
+    await card.locator("summary", { hasText: "Show the quoted text" }).click();
+    await card.locator("text=> with a small cluster").waitFor();
+    await card.locator(".talk-reply summary").click();
+    await readable(page);
+    await fitsPhone(page);
+    await shot(page, "conversation");
+    await shot(page, "conversation-phone", 390);
+    await card.locator("textarea").fill("Glad to hear it.");
+    await card.locator(".talk-reply [type=submit]").click();
+    await status("Sent to Pat Lee");
+    const second = await until("the second reply", () => visitorEmails.find(({ text }) => text.startsWith("Glad to hear it.")));
+    assert.match(second.text, /> Thanks, that <i>worked<\/i>![\s\S]*> with a small cluster[\s\S]*> How did you test Flux\?/);
+    assert.equal(second.headers["In-Reply-To"], "<1@mail.example>");
+    assert.equal(await card.locator(".talk-entry").count(), 3);
+    assert.equal(await card.locator(".admin-status").textContent(), "Answered");
+    ok("a reply is sent from the page, the answer shows up under the message, and the conversation goes on");
   }
   {
     const { page, heading, status } = chris;
     await page.goto(`${BASE}/admin/#overview`);
     await heading("Overview");
     assert.match(await page.textContent("[aria-labelledby=popular-title]"), /1 person/);
-    await page.locator("[aria-labelledby=later-title] li", { hasText: "Pat Lee" }).waitFor();
+    await page.locator("[aria-labelledby=latest-title] li", { hasText: "Replied to Pat Lee" }).first().waitFor();
     await shot(page, "overview");
     await shot(page, "overview-phone", 390);
     for (const theme of ["dark", "light"]) {

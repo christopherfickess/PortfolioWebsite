@@ -63,7 +63,7 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
    - `CONTACT_TO`: the inbox for contact form messages
    - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
    - `CLOUDFLARE_ANALYTICS_TOKEN`: the token from step 2
-   - `RESEND_API_KEY` (optional): sends the account emails. Add `fickess.starlight-dogfood.me` under [Domains](https://resend.com/domains) in Resend, then make a key with sending access to it.
+   - `RESEND_API_KEY` (optional): sends the account emails. Add `mail.starlight-dogfood.me` under [Domains](https://resend.com/domains) in Resend, then make a key with sending access to it. The travel site, Fox & Fern and the portfolio share that domain, because the free plan allows three.
 4. **Run it, then confirm your inbox.** Merging to `main` starts the pipeline, or use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml). Cloudflare emails you a link: click it once.
 
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.

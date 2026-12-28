@@ -23,8 +23,8 @@
   "vars": {
     "CONTACT_FROM": "portfolio@starlight-dogfood.me",
     // Account emails go through Resend, because Cloudflare's free plan can only email confirmed inboxes.
-    // The sender's domain has to be verified there.
-    "ACCOUNT_FROM": "account@fickess.starlight-dogfood.me",
+    // The sender's domain has to be verified there. My other sites share it, because the free plan allows three.
+    "ACCOUNT_FROM": "portfolio@mail.starlight-dogfood.me",
     "RESEND_URL": "https://api.resend.com/emails",
     "TURNSTILE_URL": "https://challenges.cloudflare.com/turnstile/v0/siteverify"
   },

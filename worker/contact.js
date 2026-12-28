@@ -1,7 +1,8 @@
 // POST /api/contact: checks the contact form and emails it to the site owner
-// through Cloudflare Email Service. Nothing is stored,
-// except for someone who is signed in: their account keeps a copy of the message.
+// through Cloudflare Email Service. The admin page keeps a copy to answer from, and
+// someone who is signed in gets one in their account.
 import { rememberMessage } from "./account/saved.js";
+import { keepMessage } from "./admin/messages.js";
 
 const MAX_BODY_BYTES = 30000;
 const MAX_LENGTH = { "first-name": 100, "last-name": 100, email: 254, message: 5000 };
@@ -59,6 +60,7 @@ export async function handleContact(request, env) {
     console.error("Contact email failed:", error.code, error.message);
     return reply(502, "The message could not be sent.");
   }
+  await keepMessage(request, env, { name: fullName, email, message: field("message") });
   const saved = await rememberMessage(request, env, field("message"));
   return reply(200, saved ? `${THANKS} There's a copy in your account.` : THANKS);
 }

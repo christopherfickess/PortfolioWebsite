@@ -32,9 +32,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # Signs up, signs in and changes settings in a real browser, against a throwaway local database.
+      # Tries the accounts and the admin page in a real browser, against a throwaway local database.
       - run: npx playwright-core install --with-deps chromium
       - run: npm run accounts
+      - run: npm run admin
 
   deploy:
     needs: check

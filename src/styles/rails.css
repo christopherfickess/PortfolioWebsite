@@ -947,6 +947,18 @@ body.drawer-open {
   text-align: left;
 }
 
+.mobile-drawer [data-account-links] button {
+  width: 100%;
+  font-family: "Montserrat", sans-serif;
+}
+
+.mobile-drawer [data-account-links] [role="alert"] {
+  display: block;
+  padding: 0 12px;
+  color: var(--text);
+  font-size: 14px;
+}
+
 .mobile-drawer a:hover,
 .mobile-drawer button:hover {
   background: var(--chip-bg);

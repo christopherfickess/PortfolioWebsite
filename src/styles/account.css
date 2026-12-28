@@ -1,0 +1,127 @@
+/* The account pages. The header's part is in rails.css, because every page has it. */
+.account, .confirm-dialog { --alert: #ff9c80; font-size: 1.05rem; line-height: 1.6; color: var(--text); }
+:root[data-theme="light"] .account, :root[data-theme="light"] .confirm-dialog { --alert: #b3261e; }
+.account { width: 100%; max-width: 1100px; margin: 0 auto; padding: 4rem 3rem; }
+@media (max-width: 640px) { .account { padding: 2rem 1.25rem 3rem; } }
+.account p, .account label, .account li, .account button, .confirm-dialog p, .confirm-dialog label, .confirm-dialog button { font-size: inherit; color: inherit; }
+.account p a, .account .account-next a { color: var(--accent); text-decoration: underline; }
+.account .btn, .confirm-dialog .btn { justify-content: center; font-size: 1.05rem; }
+.account .btn-primary, .confirm-dialog .btn-primary { color: var(--on-accent, #fff); }
+.account h2, .confirm-dialog h2 { font-family: "Frank Ruhl Libre", Georgia, serif; font-size: 1.6rem; font-weight: 600; line-height: 1.25; color: var(--text); }
+.account .account-title { margin-bottom: 1.75rem; font-size: 2.2rem; }
+.account h2:focus { outline: none; }
+.account p + form, .account p + details { margin-top: 1.25rem; }
+pf-account, pf-security { display: block; min-height: 22rem; }
+.account .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+:is(.account, .confirm-dialog) .portal-demo { max-width: 44rem; border-radius: 8px; margin-bottom: 2rem; padding: 0.8rem 1rem; border: 1px solid var(--accent); background: var(--chip-bg); font-size: 0.95rem; }
+:is(.account, .confirm-dialog) .account-back { margin-bottom: 0.75rem; font-size: 0.95rem; }
+
+/* panels */
+.portal-panel { max-width: 44rem; border-radius: 14px; padding: clamp(1.25rem, 4vw, 2rem); border: 1px solid var(--border); background: var(--bg-soft); }
+.portal-panel + .portal-panel { margin-top: 1.5rem; }
+.portal-panel h2 + p { margin: 0.5rem 0 1.25rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.account-view > .account-start, .account-view > .account-form { max-width: 28rem; }
+.account-start { display: grid; gap: 0.75rem; text-align: center; }
+.account-start .account-picture { justify-self: center; }
+:is(.account, .confirm-dialog) .account-next { margin-top: 1.5rem; color: var(--text-muted); }
+:is(.account, .confirm-dialog) .account-hint { color: var(--text-muted); font-size: 0.95rem; }
+
+/* buttons */
+.btn:disabled { opacity: 0.6; cursor: default; }
+.btn-danger { border-color: var(--alert); background: var(--alert); }
+.account-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.account-actions + .account-hint { margin-top: 0.6rem; }
+.account-main-actions { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+.account-form > .btn, .account-form > form > .btn { width: 100%; text-align: center; }
+.account-form h2 { margin-bottom: 1.25rem; }
+.account-form > .account-hint { margin-top: 0.75rem; }
+.photo-button:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* forms */
+.account form, .confirm-dialog form { display: grid; justify-items: start; gap: 1rem; }
+.field { display: grid; gap: 0.35rem; width: 100%; }
+.field > span { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+.field input, .field textarea { width: 100%; min-height: 3rem; padding: 0.6rem 0.8rem; border: 1px solid var(--text-muted); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+.field textarea { resize: vertical; }
+.field ::placeholder { color: var(--text-muted); opacity: 1; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.field input[aria-invalid="true"] { border-color: var(--alert); box-shadow: inset 0 0 0 1px var(--alert); }
+:is(.account, .confirm-dialog) .field-error, :is(.account, .confirm-dialog) .form-error { color: var(--alert); font-size: 0.95rem; font-weight: 600; }
+/* Closer to its own field than to the next one. */
+.account form > .field-error, .account-optional > .field-error { margin-top: -0.6rem; }
+/* The error already says it. */
+.field-error + [data-password-match], [data-password-match]:empty { display: none; }
+.account-optional { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; width: 100%; margin: 0; padding: 1rem 0 0; border: 0; border-top: 1px solid var(--border); }
+.account-optional legend { float: left; grid-column: 1 / -1; padding: 0; font-weight: 600; }
+.account-optional legend span { color: var(--text-muted); font-weight: 400; }
+/* Keeps an error under its own field when two fields share a row. */
+.account-optional .field-error { grid-column: 1 / -1; }
+.account-check { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+.account-check input { flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+.account-or { display: flex; align-items: center; gap: 1rem; margin: 1.25rem 0; color: var(--text-muted); }
+.account-or::before, .account-or::after { content: ""; flex: 1; border-top: 1px solid var(--border); }
+.bot-check { width: 100%; }
+.pin-input { max-width: 11rem; letter-spacing: 0.25em; }
+
+.password-field { display: grid; gap: 0.6rem; width: 100%; }
+.password-box { position: relative; width: 100%; }
+.password-box input { padding-right: 3.25rem; }
+/* The page has its own button for this. */
+.password-box input::-ms-reveal { display: none; }
+.account .show-password, .confirm-dialog .show-password { position: absolute; right: 0.15rem; bottom: 0.15rem; display: grid; place-items: center; width: 2.7rem; height: 2.7rem; padding: 0; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.show-password:hover, .show-password[aria-pressed="true"] { color: var(--text); }
+.show-password svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.show-password[aria-pressed="false"] .eye-slash { display: none; }
+
+/* parts that open */
+.account details { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.account summary { font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.account summary:hover { color: var(--accent); }
+.account details form { margin-top: 1rem; }
+
+/* The answer to what was pressed. It stays in view, because the button can be far up the page. */
+:is(.account, .confirm-dialog) .account-status { position: sticky; bottom: 1rem; z-index: 21; width: fit-content; max-width: 44rem; margin-top: 1.25rem; padding: 0.75rem 1rem; border-radius: 8px; background: var(--text); color: var(--bg); font-weight: 600; }
+.account-status:empty { display: none; }
+
+/* the account */
+.account-who { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.25rem; }
+.account-who h2 { overflow-wrap: anywhere; }
+.account .account-who h2 + p { margin: 0.25rem 0 0; }
+.account-picture { display: flex; flex: none; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; background: var(--chip-bg); color: var(--text-muted); }
+.account-picture .person-icon { width: 48px; height: 48px; stroke-width: 1.6; }
+.account-details { display: grid; gap: 0.6rem; margin: 1rem 0 0; }
+.account-details:empty { display: none; }
+.account-details div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; }
+.account-details dt { color: var(--text-muted); }
+.account-details dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .account-details div { grid-template-columns: minmax(0, 1fr); gap: 0; } }
+
+.security-list { margin-bottom: 1.25rem; }
+.security-list:empty { display: none; }
+.security-list:last-child { margin-bottom: 0; }
+.account h2 + .security-list { margin-top: 1rem; }
+.security-list li { padding: 0.9rem 0; border-top: 1px solid var(--border); }
+.security-list details { margin-top: 0.5rem; padding-top: 0; border-top: 0; }
+.security-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.security-row .btn { flex: none; }
+.security-what { font-weight: 600; overflow-wrap: anywhere; }
+:is(.account, .confirm-dialog) .security-when { color: var(--text-muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+.saved-notes { margin-top: 0.5rem; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* backup codes */
+.code-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0.5rem 1.5rem; margin-bottom: 1.25rem; padding: 1rem; border-radius: 8px; background: var(--chip-bg); }
+.code-list code, .setup-key { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 0.95rem; }
+.account-codes form { margin-top: 1.5rem; }
+
+/* security settings */
+.security-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; align-items: start; max-width: 70rem; }
+.security-grid .portal-panel { margin-top: 0; max-width: none; }
+.security-data { grid-column: 1 / -1; }
+.setup-steps { display: grid; gap: 1.5rem; margin-top: 1rem; padding-left: 1.4rem; list-style: decimal; }
+.account .setup-qr { display: block; width: 13rem; margin: 1rem 0; background: #fff; shape-rendering: crispEdges; }
+@media (max-width: 860px) { .security-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.confirm-dialog { margin: auto; border-radius: 14px; width: min(26rem, calc(100vw - 2rem)); padding: 1.5rem; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); }
+.confirm-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.confirm-dialog .account-status { position: static; margin: 0; padding: 0; background: none; color: inherit; }

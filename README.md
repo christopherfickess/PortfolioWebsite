@@ -2,20 +2,22 @@
 
 Chris Fickess's portfolio, served by Cloudflare at https://fickess.starlight-dogfood.me.
 
-The pages are built with [Astro](https://astro.build) into plain HTML. A small Cloudflare Worker handles the things that need a server: the contact form, and the uptime cards and Cloudflare numbers on the Observability page.
+The pages are built with [Astro](https://astro.build) into plain HTML. A small Cloudflare Worker handles the things that need a server: the contact form, visitor accounts, and the uptime cards and Cloudflare numbers on the Observability page.
 
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact |
+| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact, Account, Privacy |
 | `src/components/`, `src/layouts/` | The parts shared by every page, such as the menus and footer |
 | `src/data/project-links.js` | Where the Projects page links go |
-| `src/scripts/` | Code that runs in the visitor's browser |
+| `src/data/savable-projects.js` | The projects visitors can save to their account |
+| `src/scripts/` | Code that runs in the visitor's browser. `account/` is for the accounts |
 | `src/styles/` | `rails.css` is the current design, on top of `legacy-styles.css` |
 | `public/` | Files served as they are: images, fonts, the resume, and security headers in `_headers` |
-| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site |
-| `wrangler.jsonc` | Cloudflare settings: address, email sender, rate limit |
+| `worker/` | Server code: `contact.js` emails the form, `uptime.js` reads UptimeRobot, `metrics.js` reads Cloudflare's numbers for this site, the travel site and the photography site. `account/` runs the visitor accounts |
+| `migrations/` | The tables of the accounts' database |
+| `wrangler.jsonc` | Cloudflare settings: address, email senders, rate limits, database |
 | `.github/workflows/deploy.yml` | The pipeline that sets up Cloudflare and deploys |
 | `tools/setup-cloudflare.mjs` | The setup step of that pipeline |
 
@@ -28,9 +30,10 @@ npm install
 npm run dev       # pages only, reloads as you edit
 npm run preview   # the full site with the contact form and live data
 npm test          # tests for the server code
+npm run accounts  # tests the accounts in a real browser (npm run build first)
 ```
 
-`npm run preview` doesn't send real email. To fill in the secrets there, put `CONTACT_TO=...` and `UPTIMEROBOT_API_KEY=...` in a file named `.dev.vars` (git ignores it).
+`npm run preview` doesn't send real email unless `RESEND_API_KEY` is set. To fill in the secrets there, put `CONTACT_TO=...` and `UPTIMEROBOT_API_KEY=...` in a file named `.dev.vars` (git ignores it).
 
 ## Set up Cloudflare (once)
 
@@ -40,7 +43,7 @@ Pick one of the two ways below. The pipeline is the easier one. Both need `starl
 
 The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. It needs four things from you:
 
-1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first five permissions, and add the last two yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
+1. **Create a Cloudflare API token.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22workers_scripts%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22workers_routes%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%2C%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22account_settings%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22d1%22%2C%22type%22%3A%22edit%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20deploy), which fills in the first six permissions, and add the last three yourself. Under Zone Resources, choose only `starlight-dogfood.me`.
 
    | Scope | Permission | Access | Why |
    | --- | --- | --- | --- |
@@ -49,15 +52,18 @@ The pipeline in `.github/workflows/deploy.yml` does the setup and the deploys. I
    | Zone | Workers Routes | Edit | Connect the address |
    | Zone | DNS | Edit | Add DNS records |
    | Zone | Zone | Read | Find the domain |
+   | Account | D1 | Edit | Create and update the accounts' database |
    | Account | **Email Sending** | Edit | Turn on the contact form's sender |
    | Account | **Email Routing Addresses** | Edit | Register your inbox |
+   | Account | **Turnstile** | Edit | Create the bot check for sign-up (optional) |
 
 2. **Create a second token for the Cloudflare numbers.** Open [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20analytics), which fills in its only permission, Account Analytics: Read. It can't change anything, so the site never holds the token from step 1.
-3. **Add four secrets** in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions):
+3. **Add these secrets** in [this repository's Actions secrets](https://github.com/christopherfickess/PortfolioWebsite/settings/secrets/actions):
    - `CLOUDFLARE_API_TOKEN`: the token from step 1
    - `CONTACT_TO`: the inbox for contact form messages
    - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
    - `CLOUDFLARE_ANALYTICS_TOKEN`: the token from step 2
+   - `RESEND_API_KEY` (optional): sends the account emails. Add `mail.starlight-dogfood.me` under [Domains](https://resend.com/domains) in Resend, then make a key with sending access to it. The travel site, Fox & Fern and the portfolio share that domain, because the free plan allows three.
 4. **Run it, then confirm your inbox.** Merging to `main` starts the pipeline, or use **Run workflow** on the [Deploy page](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/deploy.yml). Cloudflare emails you a link: click it once.
 
 After that, every merge to `main` deploys the site. To change a secret, update it in GitHub and run the pipeline again.
@@ -72,19 +78,39 @@ Everything is done in the Cloudflare dashboard, and Cloudflare deploys the site 
 2. **Email sender:** Compute > Email Service > Email Sending > Onboard Domain, and choose `starlight-dogfood.me`. Cloudflare adds the DNS records.
 3. **Your inbox:** Compute > Email Service > Email Routing > Destination Addresses. Add the inbox for contact messages and click the link in the email you get.
 4. **Check DNS:** if `fickess` already has a record in the domain's DNS settings, delete it. The first deploy creates the right one.
-5. **Connect this repository:** Workers & Pages > Create application > GitHub, then choose this repository.
+5. **Database:** Storage & Databases > D1 > Create, named `portfoliowebsite`. The build's API token also needs Account > D1 > Edit.
+6. **Connect this repository:** Workers & Pages > Create application > GitHub, then choose this repository.
    - Name: `portfoliowebsite` (it must match `name` in `wrangler.jsonc`)
    - Production branch: `main`
    - Build command: `npm test && npm run build`
-   - Deploy command: `npx wrangler deploy`
+   - Deploy command: `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`
    - Builds for other branches: off
-6. **Secrets:** in the new Worker's Settings > Variables and Secrets, add these with the type Secret:
+7. **Secrets:** in the new Worker's Settings > Variables and Secrets, add these with the type Secret:
    - `CONTACT_TO`: the inbox from step 3
    - `UPTIMEROBOT_API_KEY`: the key from UptimeRobot
    - `CLOUDFLARE_ANALYTICS_TOKEN`: a token made with [this link](https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22account_analytics%22%2C%22type%22%3A%22read%22%7D%5D&accountId=%2A&zoneId=all&name=PortfolioWebsite%20analytics)
    - `CLOUDFLARE_ACCOUNT_ID`: the long code after `dash.cloudflare.com/` in your browser's address bar
+   - `RESEND_API_KEY`, `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` (optional): for the account emails and the bot check
 
 After that, every merge to `main` deploys the site. Until the secrets are set, the contact form shows an error, and the uptime cards and Cloudflare numbers say "Not wired up yet". Everything else works.
+
+## Visitor accounts
+
+Demo accounts only. They work like the ones on the travel and photography sites and share most of
+their code: `worker/account/`, `src/scripts/account/` and `src/styles/account.css`. A fix in one probably
+belongs in the others too. `worker/account/site.js` and `worker/account/saved.js` hold what is different
+here. Users are separate: an account on one site doesn't work on the others.
+
+- **Signing in:** a username or confirmed email with a password, or a passkey. Passkeys are tied to the
+  site's address. An authenticator app is optional, and backup codes work when all else fails.
+- **What it holds:** saved projects with notes, and the contact messages sent while signed in.
+- **Emails:** the PIN, reset links and sign-in warnings go through Resend. `DAILY_TOTAL` in
+  `worker/account/site.js` leaves room for the other sites in the free 100 a day.
+- **Bots:** sign-up needs Cloudflare Turnstile, which the pipeline creates. Without its permission the
+  deploy warns, and sign-up works without the check.
+- **Changing the tables:** add a new file to `migrations/`. Never edit one that has been deployed.
+- **HEIC photos** are converted in the browser by `libheif-js` (LGPL-3.0), which the build copies
+  to `public/vendor/` with its licence.
 
 ## Watch another site
 

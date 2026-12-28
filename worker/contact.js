@@ -1,8 +1,11 @@
 // POST /api/contact: checks the contact form and emails it to the site owner
-// through Cloudflare Email Service. Nothing is stored.
+// through Cloudflare Email Service. Nothing is stored,
+// except for someone who is signed in: their account keeps a copy of the message.
+import { rememberMessage } from "./account/saved.js";
 
 const MAX_BODY_BYTES = 30000;
 const MAX_LENGTH = { "first-name": 100, "last-name": 100, email: 254, message: 5000 };
+const THANKS = "Thanks, that's on its way. I'll get back to you soon.";
 const EMAIL_PATTERN = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
 function reply(status, text) {
@@ -27,7 +30,7 @@ export async function handleContact(request, env) {
 
   // Hidden field that people never see. Bots fill it in, and get a
   // normal-looking answer so they don't try again.
-  if (field("bot-field")) return reply(200, "Thanks, that's on its way.");
+  if (field("bot-field")) return reply(200, THANKS);
 
   for (const [name, maxLength] of Object.entries(MAX_LENGTH)) {
     if (field(name).length > maxLength) return reply(400, `The ${name} field is too long.`);
@@ -56,5 +59,6 @@ export async function handleContact(request, env) {
     console.error("Contact email failed:", error.code, error.message);
     return reply(502, "The message could not be sent.");
   }
-  return reply(200, "Thanks, that's on its way.");
+  const saved = await rememberMessage(request, env, field("message"));
+  return reply(200, saved ? `${THANKS} There's a copy in your account.` : THANKS);
 }

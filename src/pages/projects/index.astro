@@ -6,6 +6,7 @@ import photographyStudio from "../../assets/img/PhotographyStudio.png";
 import website1 from "../../assets/img/Website1.PNG";
 import website2 from "../../assets/img/Website2.PNG";
 import website3 from "../../assets/img/Website3.PNG";
+import SaveProject from "../../components/SaveProject.astro";
 import { projectLinks } from "../../data/project-links.js";
 
 const caseStudy = [
@@ -40,7 +41,7 @@ const caseStudy = [
       <p class="projects-intro">Infrastructure first: a Kubernetes homelab I run like a production system. After it come a travel site with secure customer accounts, CutList, a 3D design app for woodworking, and the websites I designed and built.</p>
     </header>
 
-    <article class="featured-project">
+    <article class="featured-project" id="starlight">
       <span class="featured-label">Case study &middot; actively maintained</span>
       <h3>Starlight: a Kubernetes homelab run like production</h3>
       <p class="featured-lead">Starlight is my self-hosted Kubernetes cluster. I try new ideas here before they go near a real environment, and a few of my own tools run on it.</p>
@@ -59,6 +60,7 @@ const caseStudy = [
         <li>#tailscale</li>
         <li>#kyverno</li>
       </ul>
+      <SaveProject project="starlight" />
     </article>
 
     <article class="featured-project">
@@ -75,9 +77,10 @@ const caseStudy = [
         <a class="btn btn-primary" href="/projects/travel-site/">Read the case study</a>
         <a class="btn btn-ghost" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">Visit the site</a>
       </div>
+      <SaveProject project="travel-advisor" />
     </article>
 
-    <article class="featured-project">
+    <article class="featured-project" id="cutlist">
       <span class="featured-label">Side project &middot; in private testing</span>
       <h3>CutList: from 3D design to finished furniture</h3>
       <p class="featured-lead">A 3D design app for furniture, cabinets and DIY builds. You push and pull real boards into shape, and it works out the cut list, the shopping list with a cost estimate, and step-by-step build instructions. It runs in the browser on a phone or a computer.</p>
@@ -87,28 +90,35 @@ const caseStudy = [
         <li>#threejs</li>
         <li>#webassembly</li>
       </ul>
+      <SaveProject project="cutlist" />
     </article>
 
     <h3 class="section-divider">Websites</h3>
     <div class="projects-grid">
-      <a class="project-card" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">
-        <div class="project-thumb">
-          <Image src={travelAdvisor} alt="Gredin Travel Advisor home page" width={640} format="webp" quality={70} loading="lazy" />
-        </div>
-        <div class="project-copy">
-          <h3>Gredin Travel Advisor</h3>
-          <p>Live demo site for a travel advisor: guides to eleven cities, field notes, a trip planner form and customer accounts. Plain HTML, CSS and JavaScript on Cloudflare, deployed by GitHub Actions.</p>
-        </div>
-      </a>
-      <a class="project-card" href={projectLinks.photographyStudio} target="_blank" rel="noopener">
-        <div class="project-thumb">
-          <Image src={photographyStudio} alt="Fox & Fern Photography template screenshot" width={640} format="webp" quality={70} loading="lazy" />
-        </div>
-        <div class="project-copy">
-          <h3>Fox &amp; Fern Photography</h3>
-          <p>Demo site for a photographer: a filterable gallery, packages, and online booking requests. It runs on Cloudflare with a database, deployed by GitHub Actions.</p>
-        </div>
-      </a>
+      <div>
+        <a class="project-card" href={projectLinks.travelAdvisor} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={travelAdvisor} alt="Gredin Travel Advisor home page" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Gredin Travel Advisor</h3>
+            <p>Live demo site for a travel advisor: guides to eleven cities, field notes, a trip planner form and customer accounts. Plain HTML, CSS and JavaScript on Cloudflare, deployed by GitHub Actions.</p>
+          </div>
+        </a>
+        <SaveProject project="travel-advisor" />
+      </div>
+      <div>
+        <a class="project-card" href={projectLinks.photographyStudio} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={photographyStudio} alt="Fox & Fern Photography template screenshot" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Fox &amp; Fern Photography</h3>
+            <p>Demo site for a photographer: a filterable gallery, packages, and online booking requests. It runs on Cloudflare with a database, deployed by GitHub Actions.</p>
+          </div>
+        </a>
+        <SaveProject project="photography-studio" />
+      </div>
     </div>
 
     <details class="older-projects">
@@ -145,4 +155,7 @@ const caseStudy = [
       </div>
     </details>
   </section>
+  <script>
+    import "../../scripts/account/save-projects.js";
+  </script>
 </BaseLayout>

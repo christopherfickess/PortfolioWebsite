@@ -226,11 +226,14 @@
       })
         .then(function (response) {
           if (!response.ok) throw new Error("Form submission failed");
+          return response.text();
+        })
+        .then(function (thanks) {
           contactForm.hidden = true;
           if (contactStatus) {
             contactStatus.hidden = false;
             contactStatus.className = "contact-status";
-            contactStatus.textContent = "Thanks, that's on its way. I'll get back to you soon.";
+            contactStatus.textContent = thanks;
           }
         })
         .catch(function () {

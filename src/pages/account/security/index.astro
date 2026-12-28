@@ -1,0 +1,15 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import "../../../styles/account.css";
+---
+<BaseLayout title="Security settings | Christopher Fickess" description="Security settings of your demo account." pageTitle="Account" hidden>
+  <section class="account">
+    <p class="account-back"><a href="/account/">Your account</a></p>
+    <h2 class="account-title">Security settings</h2>
+    <pf-security></pf-security>
+    <noscript><p>Accounts need JavaScript.</p></noscript>
+  </section>
+  <script>
+    import "../../../scripts/account/account.js";
+  </script>
+</BaseLayout>

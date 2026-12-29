@@ -196,7 +196,7 @@ try {
     assert.match(await card.locator("textarea").inputValue(), /small cluster/);
     await card.locator(".talk-reply [type=submit]").click();
     await status("Sent to Pat Lee");
-    const reply = await until("the reply", () => visitorEmails.find(({ subject }) => subject === "Re: Your message to Chris Fickess"));
+    const reply = await until("the reply", () => visitorEmails.find(({ subject }) => subject === "Your message to Chris Fickess"));
     assert.deepEqual(reply.to, ["pat@example.com"]);
     await card.locator(".talk-entry.is-mine", { hasText: "<b>Try it</b>" }).waitFor();
     assert.equal(await card.locator("textarea").inputValue(), "");

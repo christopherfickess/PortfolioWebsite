@@ -8,3 +8,7 @@ export const SUBJECT = "Your message to Chris Fickess";
 export const SENT_WITH = "the contact form on fickess.starlight-dogfood.me";
 // The message's number goes at the end.
 export const ADMIN_LINK = "https://fickess.starlight-dogfood.me/admin/#messages=";
+
+// The visitors' own list of what they sent, on their account page. received_id in it is the id in TABLE.
+export const ACCOUNT_LIST = "contact_messages";
+export const ACCOUNT_LINK = "https://fickess.starlight-dogfood.me/account/#replies";

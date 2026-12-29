@@ -50,14 +50,14 @@ const removeFrom = (table) => async (request, env, body) => {
 export const removeSaved = removeFrom("saved_projects");
 export const removeMessage = removeFrom("contact_messages");
 
-// Called once a contact message is sent. Returns whether it was saved. It never
-// fails, because the message itself has already gone through.
-export async function rememberMessage(request, env, message) {
+// Called once a contact message is sent. receivedId is its number in the inbox (admin/messages.js).
+// Returns whether it was saved. It never fails, because the message itself has already gone through.
+export async function rememberMessage(request, env, message, receivedId) {
   try {
     const session = await findSession(request, env);
     if (!session) return false;
     await env.DB.batch([
-      env.DB.prepare("INSERT INTO contact_messages (user_id, message, created_at) VALUES (?, ?, ?)").bind(session.user_id, message, now()),
+      env.DB.prepare("INSERT INTO contact_messages (user_id, message, created_at, received_id) VALUES (?, ?, ?, ?)").bind(session.user_id, message, now(), receivedId ?? null),
       env.DB.prepare("DELETE FROM contact_messages WHERE user_id = ?1 AND id NOT IN (SELECT id FROM contact_messages WHERE user_id = ?1 ORDER BY id DESC LIMIT ?2)").bind(session.user_id, MAX_MESSAGES),
     ]);
     return true;

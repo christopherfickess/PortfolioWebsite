@@ -1,26 +1,17 @@
 // The emails between the admins and a visitor, under the message they are about, and the form to answer.
 import { callAccount } from "../account/account-api.js";
 import { html } from "../account/core.js";
+import { talkEntry } from "../account/conversation-entry.js";
 import { fillReply } from "./admin-data.js";
 
 const MOST = 5000; // also in worker/conversation/index.js
 
-const when = (seconds) => new Date(seconds * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
-
-const entryView = (name) => ({ fromVisitor, sender, text, quoted, files, createdAt }) => html`
-  <li class="talk-entry${fromVisitor ? "" : " is-mine"}">
-    <p class="talk-from">${fromVisitor ? name : "You"} <span>${when(createdAt)}${sender ? `, from ${sender}` : ""}</span></p>
-    <p class="talk-text">${text || "(no text)"}</p>
-    ${files ? html`<p class="talk-files">Attached: ${files}. Look for the files in your email.</p>` : ""}
-    ${quoted ? html`<details><summary>Show the quoted text</summary><p class="talk-text">${quoted}</p></details>` : ""}
-  </li>`;
-
-export const conversationView = ({ name, conversation }) => (conversation.length ? html`<ol class="talk" aria-label="Emails with ${name}">${conversation.map(entryView(name))}</ol>` : "");
+export const conversationView = ({ name, conversation }) => (conversation.length ? html`<ol class="talk" aria-label="Emails with ${name}">${conversation.map((entry) => talkEntry(entry, { who: entry.fromVisitor ? name : "You", mine: !entry.fromVisitor, whereFiles: "Look for the files in your email." }))}</ol>` : "");
 
 // What was typed for each message, so opening another view or sending one reply doesn't lose the others.
 const drafts = new Map();
 
-export const replyForm = ({ id, name, email }, { replies }, index) => html`
+export const replyForm = ({ id, name, email, inAccount }, { replies }, index) => html`
   <details class="talk-reply"${drafts.has(id) ? html` open` : ""}>
     <summary class="btn btn-primary btn-small">Reply<span class="visually-hidden"> to ${name}</span></summary>
     <form data-form="answer-${index}" data-keep>
@@ -29,7 +20,7 @@ export const replyForm = ({ id, name, email }, { replies }, index) => html`
           <select data-reply><option value="">None</option>${replies.map((reply, number) => html`<option value="${number}">${reply.name}</option>`)}</select>
         </label>` : ""}
       <label class="field"><span>Your reply to ${name}</span><textarea name="text" rows="7" required maxlength="${MOST}">${drafts.get(id) ?? ""}</textarea></label>
-      <p class="account-hint">Goes to ${email} by email. The answer shows up here, and you get an email about it.</p>
+      <p class="account-hint">Goes to ${email} by email${inAccount ? ", and to their account here" : ""}. The answer shows up here, and you get an email about it.</p>
       <button class="btn btn-primary btn-small" type="submit">Send<span class="visually-hidden"> the reply to ${name}</span></button>
     </form>
   </details>`;

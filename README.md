@@ -135,6 +135,9 @@ separate: an admin there is nobody special here.
   Cloudflare's Email Routing hands it to `worker/conversation/`, which keeps it under the message and emails you
   that it came. Files aren't kept: the original email is forwarded to `CONTACT_TO`, and so is any answer that can't be saved.
   `worker/conversation/` is the same on the travel site and Fox & Fern, except for `site.js`.
+  - **In their account:** visitors who were signed in when they sent the message also see the replies on their account page, under
+    **Past messages**, and can answer there (20 answers a day at most). Those answers land in the same conversation. Reading and
+    answering there works without Email Routing. Someone who removed the message from their account only gets the emails.
   - **Set up once:** `tools/setup-replies.mjs` does it after each deploy, with the two optional Zone permissions
     in the table above. It turns on Email Routing for the domain, which adds MX records to it. To add permissions to a token you have, open
     [API Tokens](https://dash.cloudflare.com/profile/api-tokens), choose **...** > **Edit**, save, and run the

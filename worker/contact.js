@@ -60,7 +60,7 @@ export async function handleContact(request, env) {
     console.error("Contact email failed:", error.code, error.message);
     return reply(502, "The message could not be sent.");
   }
-  await keepMessage(request, env, { name: fullName, email, message: field("message") });
-  const saved = await rememberMessage(request, env, field("message"));
+  const receivedId = await keepMessage(request, env, { name: fullName, email, message: field("message") });
+  const saved = await rememberMessage(request, env, field("message"), receivedId);
   return reply(200, saved ? `${THANKS} There's a copy in your account.` : THANKS);
 }

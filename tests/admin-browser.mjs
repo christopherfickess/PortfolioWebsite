@@ -225,6 +225,41 @@ try {
     assert.equal(await card.locator(".talk-entry").count(), 3);
     assert.equal(await card.locator(".admin-status").textContent(), "Answered");
     ok("a reply is sent from the page, the answer shows up under the message, and the conversation goes on");
+
+    // Pat reads the reply on the account page and answers it there.
+    const mine = pat.page.locator(".account-talk").first();
+    await pat.page.goto(`${BASE}/account/`);
+    await pat.page.locator(".talk-notice a", { hasText: "You have a new reply" }).waitFor();
+    assert.ok(!(await mine.locator("textarea").isVisible()));
+    await pat.page.click(".talk-notice a");
+    await mine.locator(".talk-entry", { hasText: "Glad to hear it" }).waitFor();
+    await mine.locator("textarea").fill("Tuesday,\n<b>please</b>");
+    await readable(pat.page);
+    await fitsPhone(pat.page);
+    await shot(pat.page, "account-conversation");
+    await shot(pat.page, "account-conversation-phone", 390);
+    await pat.page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await pat.page.waitForTimeout(300);
+    assert.match(await mine.locator("textarea").inputValue(), /^Tuesday/, "coming back to the tab keeps what is typed");
+    await mine.locator("[type=submit]").click();
+    await pat.status("Sent.");
+    await mine.locator(".talk-entry.is-mine", { hasText: "<b>please</b>" }).waitFor();
+    assert.deepEqual([await mine.locator("textarea").inputValue(), await pat.page.locator(".talk-notice").count()], ["", 0]);
+    // The link in the emails opens the conversation, and asks to sign in first if needed.
+    await pat.page.goto("about:blank");
+    await pat.page.goto(`${BASE}/account/#replies`);
+    await mine.locator("textarea").waitFor();
+    const elsewhere = await browser.newContext();
+    const signedOut = await elsewhere.newPage();
+    await signedOut.goto(`${BASE}/account/#replies`);
+    await signedOut.locator(".account h2", { hasText: "Sign in" }).waitFor();
+    await elsewhere.close();
+    await page.reload();
+    await card.locator(".talk-entry", { hasText: "Tuesday" }).waitFor();
+    assert.equal(await card.locator(".talk-entry").count(), 4);
+    await card.locator("text=Mark as answered").click();
+    await status("Marked as answered");
+    ok("the visitor reads the reply in their account and answers it there");
   }
   {
     const { page, heading, status } = chris;

@@ -8,16 +8,18 @@ const MOST = 5000;
 const SHOWN = 500; // also in src/scripts/admin/messages.js
 const STATUSES = ["new", "later", "answered"];
 
-// Called by the contact form after its email is sent. It never fails, because the message itself has already gone through.
+// Called by the contact form after its email is sent. Returns the number it is kept under, if it was.
+// It never fails, because the message itself has already gone through.
 export async function keepMessage(request, env, { name, email, message }) {
   try {
     const session = await findSession(request, env);
     const time = now();
     const [, added] = await env.DB.batch([
       env.DB.prepare("DELETE FROM inbox WHERE created_at <= ?").bind(time - KEEP_FOR),
-      env.DB.prepare("INSERT INTO inbox (user_id, name, email, message, created_at) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM inbox) < ?").bind(session?.user_id ?? null, name, email, message, time, MOST),
+      env.DB.prepare("INSERT INTO inbox (user_id, name, email, message, created_at) SELECT ?, ?, ?, ?, ? WHERE (SELECT COUNT(*) FROM inbox) < ? RETURNING id").bind(session?.user_id ?? null, name, email, message, time, MOST),
     ]);
     if (!added.meta.changes) console.error(`The message was emailed but not kept: there are ${MOST} already.`);
+    return added.results[0]?.id;
   } catch (error) {
     console.error("The message was emailed but not kept:", error.message);
   }

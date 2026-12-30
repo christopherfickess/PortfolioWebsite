@@ -1,0 +1,130 @@
+---
+// This page is public: say what is protected and why, but not exact limits, the admin page or Cloudflare rules.
+// It describes worker/account/, public/_headers and .github/workflows/deploy.yml, so change it when they do.
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const headers = [
+  {
+    name: "Content-Security-Policy",
+    text: "Scripts, styles, fonts and images load only from this site, and code written into a page doesn't run. That blocks most ways of slipping someone else's script in. The one outside script allowed is Cloudflare's bot check, and only on the account page.",
+  },
+  {
+    name: "Strict-Transport-Security",
+    text: "After the first visit, your browser refuses to open this site without encryption.",
+  },
+  {
+    name: "X-Frame-Options",
+    text: "Other sites can't show these pages inside their own to trick you into clicking something.",
+  },
+  {
+    name: "Permissions-Policy",
+    text: "The site gives up access to your camera, microphone, location and other device features, because it needs none of them.",
+  },
+  {
+    name: "X-Content-Type-Options",
+    text: "Browsers treat each file as the type the site says it is, so a harmless-looking file can't be run as a script.",
+  },
+  {
+    name: "Referrer-Policy",
+    text: "When you follow a link to another site, it learns which site you came from, but not which page.",
+  },
+];
+
+const failures = [
+  {
+    part: "The bot check",
+    result: "New sign-ups wait until it's back. Nobody gets through unchecked, and existing accounts sign in as usual.",
+  },
+  {
+    part: "The accounts database",
+    result: "Nobody can sign in until it's back. The pages are plain files and the contact form doesn't depend on it, so both keep working.",
+  },
+  {
+    part: "The email provider",
+    result: "Signing in still works. Backup codes cover a forgotten password until emails go out again.",
+  },
+  {
+    part: "A test",
+    result: "The change isn't deployed, and the live version stays up.",
+  },
+];
+---
+<BaseLayout
+  title="How this site is protected | Christopher Fickess"
+  description="How this portfolio handles sign-in, rate limits and security headers, and what happens when one of those protections fails."
+  pageTitle="Security"
+>
+  <article class="case-page">
+    <header>
+      <p class="kicker">Security</p>
+      <h2>How this site is protected</h2>
+      <p class="case-lead">A portfolio doesn't need accounts. I added them to show how I'd build sign-in for a site that does. This page covers how they're protected, what guards the rest of the site, and what happens when a protection fails.</p>
+    </header>
+
+    <section>
+      <h3>Less to attack</h3>
+      <p>Most of the site is plain files served from Cloudflare's network. Only the parts that need a server run code, such as accounts, the contact form and the live data on the <a href="/observability/">Observability page</a>. That code is one small Cloudflare Worker, so there is no server of mine to patch or break into.</p>
+    </section>
+
+    <section>
+      <h3>Signing in</h3>
+      <ul>
+        <li><strong>Passkeys or passwords.</strong> With a passkey, your fingerprint or face stays on your device and the site holds only the public half of the key. There is no password to steal, and the passkey won't work on a look-alike site.</li>
+        <li><strong>A second step.</strong> You can add an authenticator app on top of either one. Each code works only once.</li>
+        <li><strong>Hashes, not originals.</strong> Passwords go through scrypt, which is slow on purpose, so stolen data is expensive to guess from. Session tokens, backup codes and reset links are also stored only as hashes.</li>
+        <li><strong>A cookie that scripts can't read.</strong> It's sent only over an encrypted connection and only to this address. Signing out ends the session on the server too.</li>
+        <li><strong>Proof again for big changes.</strong> Changing how an account is signed in to, or deleting it, needs a recent sign-in.</li>
+        <li><strong>A warning when something changes.</strong> A sign-in from a new device or a changed password sends an email to the owner's confirmed address.</li>
+        <li><strong>Sign-in gives no hints.</strong> A wrong password and an unknown username get the same answer. So does asking for a reset link, whether or not the account exists.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Slowing down abuse</h3>
+      <p>The contact form and the accounts limit how many requests one network can send. Wrong passwords are counted twice, by account and by network. The first count stops many guesses at one account, and the second stops one guess at many accounts.</p>
+      <p>Too many wrong passwords pause password sign-in for a while. Passkeys and backup codes keep working, so someone else's guessing doesn't lock the owner out.</p>
+      <p>Creating an account also needs Cloudflare's Turnstile, which tells people from bots. Emails have limits of their own, so nobody can use the site to flood an inbox. Both the form and the accounts refuse requests sent from other websites.</p>
+    </section>
+
+    <section>
+      <h3>Security headers</h3>
+      <p>Every page comes with instructions that tell your browser what to refuse. You can read them in your browser's developer tools, under Network.</p>
+      <dl class="case-failures">
+        {headers.map((header) => (
+          <div>
+            <dt>{header.name}</dt>
+            <dd>{header.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h3>When a protection fails</h3>
+      <dl class="case-failures">
+        {failures.map((failure) => (
+          <div>
+            <dt>{failure.part}</dt>
+            <dd>{failure.result}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h3>Keeping it that way</h3>
+      <p>The tests try to break these rules on every pull request, and again before every deploy. They reuse codes, guess passwords, send requests from another site and try to change somebody else's data. They also use the accounts in a real browser, with a simulated fingerprint reader.</p>
+      <p>The site's keys are kept in GitHub's and Cloudflare's secret storage, not in the code. The one it uses to look up its own traffic numbers can only read them.</p>
+    </section>
+
+    <section>
+      <h3>A trade-off I chose</h3>
+      <p>A backup code gets you in without the authenticator app, because a lost phone usually takes the app with it. That makes each code as valuable as a key. The codes are long, random, shown once and work once, but they need to be kept somewhere safe.</p>
+    </section>
+
+    <section>
+      <h3>Your data</h3>
+      <p>The <a href="/privacy/">privacy page</a> lists what the site keeps and how to have it deleted. If you find a security problem, please <a href="/contact/">tell me</a>.</p>
+    </section>
+  </article>
+</BaseLayout>

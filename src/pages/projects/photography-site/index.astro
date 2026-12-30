@@ -1,0 +1,133 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import homePage from "../../../assets/img/PhotographyStudio.png";
+import adminPage from "../../../assets/img/PhotographyStudioAdmin.png";
+import { projectLinks } from "../../../data/project-links.js";
+
+const facts = [
+  { label: "Hosting bill", value: "$0 a month, on free plans" },
+  { label: "Pull request checks", value: "About 4 minutes" },
+  { label: "Merge to live", value: "Under 2 minutes" },
+];
+
+const failures = [
+  {
+    part: "The payment page",
+    result: "If Stripe can't start a payment, the date is released right away instead of staying locked. The plain request form doesn't use Stripe, so it keeps working.",
+  },
+  {
+    part: "A payment notice",
+    result: "If one can't be saved, the site answers with an error on purpose, so Stripe sends it again, and the studio gets an email. The same notice arriving twice changes nothing.",
+  },
+  {
+    part: "The map service",
+    result: "The travel estimate gets a few seconds. After that the request goes through without it, and tells the studio to check the distance by hand.",
+  },
+  {
+    part: "Emails to clients",
+    result: "Emails to the studio go through a different provider, so a request still arrives when the client's copy can't be sent.",
+  },
+  {
+    part: "The database",
+    result: "Booking stops until it's back. The gallery, packages and prices are plain files, so they stay up.",
+  },
+];
+---
+<BaseLayout
+  title="Photography site case study | Christopher Fickess"
+  description="Case study: how a photography studio's booking system keeps two people from getting the same date, and what happens when each part fails."
+  current="projects"
+  pageTitle="Projects"
+>
+  <article class="case-page">
+    <header>
+      <p class="kicker">Case study</p>
+      <h2>When two people book the same day</h2>
+      <p class="case-lead">Fox &amp; Fern Photography is a live demo site for a made-up photography studio. Visitors can browse the gallery, ask for a session and estimate the travel fee, and the studio runs its calendar from an admin page. This is how it keeps a date from being sold twice, how it fails, and what broke along the way.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href={projectLinks.photographyStudio} target="_blank" rel="noopener">Visit the site</a>
+        <a class="btn btn-ghost" href={projectLinks.photographyStudioCode} target="_blank" rel="noopener">Read the code</a>
+      </div>
+    </header>
+
+    <dl class="case-facts">
+      {facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <figure>
+      <Image src={homePage} alt="Fox & Fern Photography home page: a fox walking out of a park photo, beside the headline Landscape and wildlife photography, made to hang on your wall" width={1440} quality={75} format="webp" loading="eager" />
+    </figure>
+
+    <section>
+      <h3>The problem</h3>
+      <p>The studio takes one session a day, so a date is the thing it sells. Selling one twice means letting down someone who has already made plans, and two people can press the button in the same second.</p>
+      <p>The live demo takes booking requests but no money. Deposits are built and tested against a stand-in for Stripe, the payment service, and switched off on the public site.</p>
+    </section>
+
+    <section>
+      <h3>One date, one client</h3>
+      <p>Starting a deposit holds the date for about half an hour while the client pays. Each record in the database has a version number, and a change is saved only if that number is still the one the site read. When two people go for the same date, one change is saved. The other is refused, reads the record again and finds the date taken.</p>
+      <p>A hold can still run out while someone is typing a card number. So the site checks again when the payment arrives. If another client already has the date, it refunds the second payment and emails that client and the studio.</p>
+      <p>One of the tests starts three checkouts for the same date at the same moment, and passes only if exactly one gets it.</p>
+    </section>
+
+    <section>
+      <h3>How it fits together</h3>
+      <p>Every public page is a plain file served from Cloudflare's network. Bookings, accounts and the admin page run in one small Cloudflare Worker, with a D1 database behind it. There are no servers to patch.</p>
+    </section>
+
+    <section>
+      <h3>When something fails</h3>
+      <dl class="case-failures">
+        {failures.map((failure) => (
+          <div>
+            <dt>{failure.part}</dt>
+            <dd>{failure.result}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h3>After the booking</h3>
+      <ul>
+        <li><strong>Clients don't need an account.</strong> The confirmation email has a signed link, which can't be guessed, to move the session, cancel it or pay the balance. Those who want an account get the same passkeys and two-factor sign-in as the <a href="/projects/travel-site/">travel site</a>.</li>
+        <li><strong>The studio has one place to work.</strong> The admin page follows each session from the first request to the delivered photos, and can close days or pause new bookings.</li>
+        <li><strong>Conversations stay together.</strong> The client can answer a reply by email or on the site, and it all stays under the same request.</li>
+        <li><strong>The admin page stays out of sight.</strong> Anyone else gets "page not found", and nothing on the site itself can make someone an admin.</li>
+      </ul>
+      <figure>
+        <Image src={adminPage} alt="Admin page showing a booked half day session with its time, place and payment, and the message Session moved, the client got an email" width={1184} quality={80} format="webp" loading="lazy" />
+        <figcaption>A session on the admin page, with a test booking.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h3>How changes ship</h3>
+      <p>Every change is a pull request. The checks start the site with a database of its own and book a session in a browser, from the form to a paid deposit to a new date, with stand-ins for Stripe and email. They also test the admin page, accessibility, color contrast, broken links and page speed.</p>
+      <p>Merging to main deploys it. The deploy refuses a Stripe key that takes real money unless a separate setting allows it, so pasting the wrong key can't start charging people. Uptime and error rate are live on my <a href="/observability/">Observability page</a>.</p>
+    </section>
+
+    <section>
+      <h3>What broke</h3>
+      <p><strong>A cancelled booking could come back.</strong> Stripe can send the same payment notice more than once, so the site records each payment it has seen. If saving that record failed, the site carried on, and a later copy of the notice could book the date again after the client had cancelled. This turned up while the site was moving to Cloudflare, before it had taken a payment. Now the site asks Stripe to try again, and a test makes that save fail on purpose.</p>
+      <p><strong>A reply from the admin page went to spam.</strong> Its subject started with "Re:", but it wasn't answering an email, only a form. Gmail's guidelines for senders warn against that. The site now adds "Re:" only once the client has written back. Gmail doesn't say why it filters a message, so that removes one known cause, not every possible one.</p>
+    </section>
+
+    <section>
+      <h3>Before real customers</h3>
+      <p>I'd run a deposit, a refund and a cancellation through Stripe's own test mode first. A stand-in only proves the code matches what I think Stripe does. The travel estimate uses free public map services, so I'd move it to one that promises to stay up. And I'd practice restoring the database before anyone depended on it.</p>
+    </section>
+
+    <div class="home-actions">
+      <a class="btn btn-primary" href="/contact/">Contact me</a>
+      <a class="btn btn-ghost" href="/projects/">All projects</a>
+    </div>
+  </article>
+</BaseLayout>

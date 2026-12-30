@@ -8,6 +8,27 @@ const results = [
   { value: "40%", label: "less manual work for the engineers I coached" },
 ];
 
+const topProjects = [
+  {
+    href: "/projects/#starlight",
+    label: "Case study",
+    title: "Starlight",
+    text: "A Kubernetes homelab run like production. Every change is a pull request, and nothing is applied by hand.",
+  },
+  {
+    href: "/projects/travel-site/",
+    label: "Case study",
+    title: "Gredin Travel Advisor",
+    text: "A live demo travel site with passkeys, two-factor sign-in and a database, on a $0 hosting bill.",
+  },
+  {
+    href: "/projects/#cutlist",
+    label: "Side project",
+    title: "CutList",
+    text: "A 3D design app for woodworking that works out the cut list, the cost and the build steps.",
+  },
+];
+
 // Newest first. Titles and dates match the resume.
 const jobs = [
   {
@@ -32,7 +53,7 @@ const jobs = [
 ---
 <BaseLayout
   title="Christopher Fickess | Senior Site Reliability Engineer"
-  description="Chris Fickess | Senior Site Reliability Engineer"
+  description="I build and run cloud platforms on AWS and Kubernetes, and automate the work that keeps them reliable."
   current="home"
   pageTitle="Home"
 >
@@ -60,6 +81,22 @@ const jobs = [
           <li><strong>{result.value}</strong><span>{result.label}</span></li>
         ))}
       </ul>
+
+      <section class="home-section">
+        <h3>Projects</h3>
+        <ul class="home-projects">
+          {topProjects.map((project) => (
+            <li>
+              <a class="project-card" href={project.href}>
+                <span class="featured-label">{project.label}</span>
+                <h4>{project.title}</h4>
+                <p>{project.text}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-ghost home-more" href="/projects/">See all projects</a>
+      </section>
 
       <section class="home-section">
         <h3>Experience</h3>
@@ -100,7 +137,7 @@ const jobs = [
             </li>
           ))}
         </ul>
-        <a class="btn btn-ghost home-story-more" href="/about/">Read the full bio</a>
+        <a class="btn btn-ghost home-more" href="/about/">Read the full bio</a>
       </section>
     </div>
   </div>

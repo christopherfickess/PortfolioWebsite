@@ -120,7 +120,7 @@ here. Users are separate: an account on one site doesn't work on the others.
 `/admin/` is for the people who run the site. It works like the travel site's admin page, but its admins are
 separate: an admin there is nobody special here.
 
-- **Who sees it.** Only admins. Everyone else gets the same "Not found" as for any address that doesn't exist, and the
+- **Who sees it.** Only admins. Everyone else gets the same "page not found" page as for any address that doesn't exist, and the
   account page shows an **Admin page** button to admins only.
 - **Adding or removing an admin.** Create a normal account on the site first. Then open the
   [Admins workflow](https://github.com/christopherfickess/PortfolioWebsite/actions/workflows/admins.yml), choose **Run workflow**, and

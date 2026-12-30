@@ -19,7 +19,7 @@ export default {
     if (pathname === "/api/uptime") return handleUptime(request, env, context);
     if (pathname === "/api/metrics" || pathname.startsWith("/api/metrics/")) return handleMetrics(request, env, context);
     if (pathname === "/admin" || pathname.startsWith("/admin/")) return adminPage(request, env);
-    return notFound();
+    return notFound(request, env);
   },
 
   // An email to REPLY_ADDRESS (wrangler.jsonc): a visitor answered.

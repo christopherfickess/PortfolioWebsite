@@ -1,0 +1,33 @@
+---
+// Any address that doesn't exist gets this page, sent by worker/not-found.js.
+import BaseLayout from "../layouts/BaseLayout.astro";
+import "../styles/not-found.css";
+
+const pages = [
+  { href: "/projects/", name: "Projects", text: "Case studies and live demos" },
+  { href: "/resume/", name: "Resume", text: "Read it here or download the PDF" },
+  { href: "/about/", name: "About me", text: "The full story" },
+  { href: "/observability/", name: "Observability", text: "How my sites are running right now" },
+];
+---
+<BaseLayout title="Page not found | Christopher Fickess" description="This page doesn't exist." pageTitle="Page not found" hidden>
+  <article class="about-page not-found">
+    <header>
+      <div>
+        <p class="kicker">Error 404</p>
+        <h2>This page doesn't exist</h2>
+        <p class="not-found-lead">The address may have a typo, or the page may have moved. The rest of the site is right here.</p>
+        <div class="home-actions">
+          <a class="btn btn-primary" href="/">Go to the home page</a>
+          <a class="btn btn-ghost" href="/contact/">Report a broken link</a>
+        </div>
+      </div>
+      <img src="/icon/octopus-logo.png" alt="" width="850" height="673" />
+    </header>
+    <ul class="not-found-pages" aria-label="Other pages">
+      {pages.map(({ href, name, text }) => (
+        <li><a href={href}><strong>{name}</strong><span>{text}</span></a></li>
+      ))}
+    </ul>
+  </article>
+</BaseLayout>

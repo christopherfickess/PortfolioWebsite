@@ -16,6 +16,7 @@ const {
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is set in astro.config.mjs
+const previewImage = new URL("/img/link-preview.jpg", Astro.site).href;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -27,6 +28,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href; // Astro.site is
     <link rel="icon" href="/icon/octopus-favicon.png" />
     <title>{title}</title>
     <link rel="canonical" href={canonical} />
+
+    {!hidden && (
+      <Fragment>
+        <!-- The preview that LinkedIn and chat apps show for a shared link. -->
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Christopher Fickess" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={previewImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="Christopher Fickess, Senior Site Reliability Engineer" />
+        <meta name="twitter:card" content="summary_large_image" />
+      </Fragment>
+    )}
 
     <!-- Blocking, same-origin, non-module (classic scripts aren't
          deferred the way type=module is) - runs before first paint so

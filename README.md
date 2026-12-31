@@ -8,7 +8,7 @@ The pages are built with [Astro](https://astro.build) into plain HTML. A small C
 
 | Path | What it is |
 | --- | --- |
-| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact, Account, Privacy, Admin |
+| `src/pages/` | One file per page: Home, Projects, Resume, Observability, Contact, Account, Privacy, Security, Admin |
 | `src/components/`, `src/layouts/` | The parts shared by every page, such as the menus and footer |
 | `src/data/project-links.js` | Where the Projects page links go |
 | `src/data/savable-projects.js` | The projects visitors can save to their account |

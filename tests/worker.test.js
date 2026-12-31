@@ -191,3 +191,11 @@ test("metrics: each other site's Worker has its own address and cache, and other
   assert.equal((await get("/api/metrics/someone-else")).status, 404);
   assert.equal(askedFor.length, 3);
 });
+
+test("an address that doesn't exist: the site's own page with status 404, and plain text under /api/", async () => {
+  env.ASSETS = { fetch: async (request) => new Response(`file ${new URL(request.url).pathname}`, { headers: { "x-frame-options": "SAMEORIGIN" } }) };
+  const page = await worker.fetch(new Request(`${SITE}/no/such/page`), env);
+  assert.deepEqual([page.status, await page.text(), page.headers.get("x-frame-options")], [404, "file /404/", "SAMEORIGIN"]);
+  const api = await worker.fetch(new Request(`${SITE}/api/nothing`), env);
+  assert.deepEqual([api.status, await api.text()], [404, "Not found"]);
+});

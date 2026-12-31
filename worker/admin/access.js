@@ -40,7 +40,7 @@ export async function adminPage(request, env) {
   } catch (error) {
     console.error("The admin page could not check who is asking:", error.message);
   }
-  if (!admin) return notFound();
+  if (!admin) return notFound(request, env);
   const asset = await env.ASSETS.fetch(new Request(new URL("/admin/", request.url)));
   const page = new Response(asset.body, asset);
   page.headers.set("cache-control", "private, no-store");

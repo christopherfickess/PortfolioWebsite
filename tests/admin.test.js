@@ -76,6 +76,7 @@ test("to anyone but an admin, every admin action doesn't exist", async () => {
 test("the page goes to admins only, isn't kept by the browser, and stays shut when the database is down", async (context) => {
   const page = (who, path = "/admin/") => worker.fetch(new Request(`${SITE}${path}`, { headers: as(who) }), env);
   const missing = await (await page("nobody", "/no-such-page")).text();
+  assert.equal(missing, "file /404/", "the site's own page, built from src/pages/404.astro");
   for (const path of ["/admin", "/admin/", "/admin/index.html"]) {
     for (const who of ["nobody", "eve"]) {
       const response = await page(who, path);

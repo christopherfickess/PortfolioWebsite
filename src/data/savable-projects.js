@@ -5,4 +5,5 @@ export const savableProjects = {
   "travel-advisor": { title: "Gredin Travel Advisor", href: "/projects/travel-site/" },
   cutlist: { title: "CutList", href: "/projects/#cutlist" },
   "photography-studio": { title: "Fox & Fern Photography", href: "/projects/photography-site/" },
+  storefront: { title: "Shortlist", href: "/projects/shop-site/" },
 };

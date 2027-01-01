@@ -3,6 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { Image } from "astro:assets";
 import travelAdvisor from "../../assets/img/TravelAdvisor.png";
 import photographyStudio from "../../assets/img/PhotographyStudio.png";
+import storefront from "../../assets/img/Storefront.png";
 import website1 from "../../assets/img/Website1.PNG";
 import website2 from "../../assets/img/Website2.PNG";
 import website3 from "../../assets/img/Website3.PNG";
@@ -30,7 +31,7 @@ const caseStudy = [
 ---
 <BaseLayout
   title="Projects | Christopher Fickess"
-  description="Projects by Chris Fickess: a Kubernetes homelab run like production, a 3D design app for woodworking, a live travel advisor site and a photography studio site."
+  description="Projects by Chris Fickess: a Kubernetes homelab run like production, a 3D design app for woodworking, a live travel advisor site, a photography studio site and a demo shop."
   current="projects"
   pageTitle="Projects"
 >
@@ -97,6 +98,23 @@ const caseStudy = [
       <SaveProject project="photography-studio" />
     </article>
 
+    <article class="featured-project">
+      <span class="featured-label">Case study &middot; live demo</span>
+      <h3>Shortlist: a checkout that doesn't trust the browser</h3>
+      <p class="featured-lead">A demo shop with a bag, a demo checkout, customer accounts and an admin page. The case study covers how it keeps prices right, what happens when each part fails, and what broke along the way.</p>
+      <ul class="skills">
+        <li>#cloudflare</li>
+        <li>#sql</li>
+        <li>#passkeys</li>
+        <li>#github-actions</li>
+      </ul>
+      <div class="home-actions">
+        <a class="btn btn-primary" href="/projects/shop-site/">Read the case study</a>
+        <a class="btn btn-ghost" href={projectLinks.storefront} target="_blank" rel="noopener">Visit the site</a>
+      </div>
+      <SaveProject project="storefront" />
+    </article>
+
     <article class="featured-project" id="cutlist">
       <span class="featured-label">Side project &middot; in private testing</span>
       <h3>CutList: from 3D design to finished furniture</h3>
@@ -135,6 +153,18 @@ const caseStudy = [
           </div>
         </a>
         <SaveProject project="photography-studio" />
+      </div>
+      <div>
+        <a class="project-card" href={projectLinks.storefront} target="_blank" rel="noopener">
+          <div class="project-thumb">
+            <Image src={storefront} alt="Shortlist home page" width={640} format="webp" quality={70} loading="lazy" />
+          </div>
+          <div class="project-copy">
+            <h3>Shortlist</h3>
+            <p>Demo shop for popular tech: real products with sample prices, a bag, demo orders and customer accounts. It runs on Cloudflare with a database, deployed by GitHub Actions.</p>
+          </div>
+        </a>
+        <SaveProject project="storefront" />
       </div>
     </div>
 

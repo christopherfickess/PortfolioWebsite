@@ -185,11 +185,12 @@ test("metrics: each other site's Worker has its own address and cache, and other
   assert.equal((await get("/api/metrics")).status, 200);
   assert.equal((await get("/api/metrics/travel-advisor")).status, 200);
   assert.equal((await get("/api/metrics/photography-studio")).status, 200);
-  assert.deepEqual(askedFor, ["portfoliowebsite", "travel-advisor", "photography-studio"]);
-  assert.equal(stored.size, 3);
+  assert.equal((await get("/api/metrics/storefront")).status, 200);
+  assert.deepEqual(askedFor, ["portfoliowebsite", "travel-advisor", "photography-studio", "storefront"]);
+  assert.equal(stored.size, 4);
 
   assert.equal((await get("/api/metrics/someone-else")).status, 404);
-  assert.equal(askedFor.length, 3);
+  assert.equal(askedFor.length, 4);
 });
 
 test("an address that doesn't exist: the site's own page with status 404, and plain text under /api/", async () => {

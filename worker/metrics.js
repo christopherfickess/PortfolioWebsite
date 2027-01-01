@@ -5,18 +5,20 @@
 // only read analytics) stays on the server, and only the numbers the page shows
 // are sent back.
 //
-// Cloudflare counts a request here only when it runs the Worker. Pages, images
-// and other plain files are served without it, so this is not a visitor count.
+// Cloudflare counts a request here only when it runs the Worker. Images and other
+// plain files are served without it, and so are pages, except the shop's home and
+// product pages. So this is not a visitor count.
 //
 // Docs: https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics/
 import { cachedJson, jsonResponse } from "./cached-json.js";
 
 // Path to Worker name. Only the Workers listed here can be looked up. Each path
-// is cached on its own, so one site's failed lookup doesn't affect the other.
+// is cached on its own, so one site's failed lookup doesn't affect the others.
 const WORKERS = new Map([
   ["/api/metrics", "portfoliowebsite"], // must match "name" in wrangler.jsonc
   ["/api/metrics/travel-advisor", "travel-advisor"], // "name" in Travel-Advisor-Web-Design's wrangler.jsonc
   ["/api/metrics/photography-studio", "photography-studio"], // "name" in Photography-Studio-Website's wrangler.jsonc
+  ["/api/metrics/storefront", "storefront"], // "name" in Storefront-Website's wrangler.jsonc
 ]);
 const FRESH_FOR_MS = 300000;
 const HOUR_MS = 3600000;

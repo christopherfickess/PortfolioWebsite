@@ -9,6 +9,7 @@ export const projectLinks = {
   travelAdvisorCode: "https://github.com/christopherfickess/Travel-Advisor-Web-Design",
   photographyStudio: "https://photography.starlight-dogfood.me/",
   photographyStudioCode: "https://github.com/christopherfickess/Photography-Studio-Website",
+  storefront: "https://shop.starlight-dogfood.me/",
   website1: `${templateHost}/Website1/index.html`,
   website2: `${templateHost}/Website2/index.html`,
   website3: `${templateHost}/Website3/index.html`,

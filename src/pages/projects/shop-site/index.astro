@@ -1,0 +1,128 @@
+---
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { Image } from "astro:assets";
+import homePage from "../../../assets/img/Storefront.png";
+import checkoutPage from "../../../assets/img/StorefrontCheckout.png";
+import { projectLinks } from "../../../data/project-links.js";
+
+const facts = [
+  { label: "Hosting bill", value: "$0 a month, on free plans" },
+  { label: "Pull request checks", value: "About 4 minutes" },
+  { label: "Merge to live", value: "About 1 minute" },
+];
+
+const failures = [
+  {
+    part: "The database",
+    result: "Visitors get the pages from the last deploy, so the shop stays open to browse. Those prices can be out of date, but nobody can be charged one, because ordering needs the database too.",
+  },
+  {
+    part: "The payment page",
+    result: "If Stripe can't open it, the order is removed, the customer is told that nothing was ordered, and the bag stays full.",
+  },
+  {
+    part: "Customer accounts",
+    result: "If the site can't tell who is signed in, the order still goes through. It just isn't listed in the account.",
+  },
+  {
+    part: "The email provider",
+    result: "Sign-up and sign-in still work. Confirming an address can wait, and backup codes cover a forgotten password.",
+  },
+];
+---
+<BaseLayout
+  title="Demo shop case study | Christopher Fickess"
+  description="Case study: how an online shop works out every price on the server, keeps its pages up without the database, and refuses real payment keys."
+  current="projects"
+  pageTitle="Projects"
+>
+  <article class="case-page">
+    <header>
+      <p class="kicker">Case study</p>
+      <h2>A checkout that doesn't trust the browser</h2>
+      <p class="case-lead">Shortlist is a live demo shop for popular tech. Visitors can fill a bag, place a demo order and follow it, and the owner runs the products and orders from an admin page. This is how it keeps prices right, how it fails, and what broke along the way.</p>
+      <div class="home-actions">
+        <a class="btn btn-primary" href={projectLinks.storefront} target="_blank" rel="noopener">Visit the site</a>
+        <a class="btn btn-ghost" href={projectLinks.storefrontCode} target="_blank" rel="noopener">Read the code</a>
+      </div>
+    </header>
+
+    <dl class="case-facts">
+      {facts.map((fact) => (
+        <div>
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <figure>
+      <Image src={homePage} alt="Shortlist home page: a black game controller beside the headline Only tech that people rate highly" width={1440} quality={75} format="webp" loading="eager" />
+    </figure>
+
+    <section>
+      <h3>The problem</h3>
+      <p>Anyone can change what a web page sends from their own browser, including the price. The owner can also change a price while somebody is halfway through checking out. Either way, the shop has to charge the right amount, and never one the customer hasn't seen.</p>
+      <p>The products are real, the prices are samples, and nothing is for sale. The live demo saves orders with no payment step. Payments through Stripe are built and tested against a stand-in, and switched off on the public site.</p>
+    </section>
+
+    <section>
+      <h3>The server works out the price</h3>
+      <p>The bag lives in the visitor's browser and holds only products and quantities. At checkout the server looks up each price in the database and adds up the order itself, with the same code the page used to show the total.</p>
+      <p>The browser also sends the total the customer saw, but only as a question: is this still right? If it isn't, nothing is ordered, and the customer is asked to look at the new total first. One of the tests changes a price in the middle of a checkout to prove it.</p>
+      <figure>
+        <Image src={checkoutPage} alt="Checkout page with sample details, and under the button the message: A price in your bag changed. Reload this page to see the new total, then order again." width={1184} quality={80} format="webp" loading="lazy" />
+        <figcaption>The checkout after a price changed, with sample details.</figcaption>
+      </figure>
+    </section>
+
+    <section>
+      <h3>How it fits together</h3>
+      <p>One small Cloudflare Worker draws the product pages from a D1 database, so a change on the admin page shows at once. Every deploy also saves a plain copy of those pages, made by the same code. There are no servers to patch.</p>
+    </section>
+
+    <section>
+      <h3>When something fails</h3>
+      <dl class="case-failures">
+        {failures.map((failure) => (
+          <div>
+            <dt>{failure.part}</dt>
+            <dd>{failure.result}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section>
+      <h3>After the order</h3>
+      <ul>
+        <li><strong>Customers don't need an account.</strong> Each order gets a page with a long random key in its address. The page leaves out the email and street address, in case the link gets passed on.</li>
+        <li><strong>An account keeps it all in one place.</strong> It holds saved products and past orders, with the same passkeys and two-factor sign-in as the <a href="/projects/travel-site/">travel site</a>.</li>
+        <li><strong>The owner moves orders along.</strong> Packed, shipped and delivered show up on the customer's order page too.</li>
+        <li><strong>The admin page stays out of sight.</strong> Anyone else gets "page not found", and nothing on the site itself can make someone an admin.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>How changes ship</h3>
+      <p>Every change is a pull request. The checks start the shop with a database of its own and use it in a browser, from a full bag to a delivered order, with stand-ins for Stripe and email. They also send a forged payment notice, which has to be refused, and test accessibility, broken links and page speed.</p>
+      <p>Merging to main updates the database and deploys the site. A Stripe key that takes real money stops the deploy, and the running site ignores one too, so pasting the wrong key can't start charging people.</p>
+    </section>
+
+    <section>
+      <h3>What broke</h3>
+      <p><strong>The checkout button worked too early.</strong> If someone pressed it before the page's script had loaded, the browser sent the form by itself and put the customer's details into the web address, where they stay in the browser's history. On a fast connection nobody would notice. The checks on GitHub caught it about 20 minutes after the shop first went live, because the browser there was quicker than the script. The fix went out with the next release, a day and a half later.</p>
+      <p>Running the checks again might have passed and hidden it. Instead, the button now stays off until the script is ready, and a test slows the script down on purpose.</p>
+    </section>
+
+    <section>
+      <h3>Before real customers</h3>
+      <p>I'd run payments through Stripe's own test mode first, because a stand-in only proves the code matches what I think Stripe does. The shop knows whether something is sold out, but not how many are left, so it would need stock counts before two people could want the last one. Customers would need a confirmation email. And I'd practice restoring the database before anyone depended on it.</p>
+    </section>
+
+    <div class="home-actions">
+      <a class="btn btn-primary" href="/contact/">Contact me</a>
+      <a class="btn btn-ghost" href="/projects/">All projects</a>
+    </div>
+  </article>
+</BaseLayout>
